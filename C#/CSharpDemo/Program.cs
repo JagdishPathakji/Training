@@ -214,6 +214,16 @@ class Program {
         ToXmlDemo.Run();
         Console.WriteLine("\nPress Enter to return to the main menu...");
         Console.ReadLine();
+
+        ConsoleHelper.Clear();
+        NewtonsoftJsonDemo.Run();
+        Console.WriteLine("\nPress Enter to continue to the Newtonsoft XML demo...");
+        Console.ReadLine();
+
+        ConsoleHelper.Clear();
+        NewtonsoftXmlDemo.Run();
+        Console.WriteLine("\nPress Enter to return to the main menu...");
+        Console.ReadLine();
     }
 
     static void Call11() {
@@ -261,6 +271,8 @@ class Program {
             Console.WriteLine("09. GROUP BY and HAVING examples");
             Console.WriteLine("10. Raw SQL tag CRUD");
             Console.WriteLine("11. Table schema API");
+            Console.WriteLine("12. Upsert a tag");
+            Console.WriteLine("13. UpdateAdd a user rating");
             Console.WriteLine("0. Return to main menu");
             Console.Write("Choose: ");
 
@@ -319,6 +331,12 @@ class Program {
                         break;
                     case "11":
                         TableSchemaApiDemo.Run(db);
+                        break;
+                    case "12":
+                        UpsertDemo.Run(db);
+                        break;
+                    case "13":
+                        UpdateAddDemo.Run(db);
                         break;
                     default:
                         Console.WriteLine("Invalid choice.");

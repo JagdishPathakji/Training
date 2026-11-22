@@ -16,10 +16,11 @@ public class Article {
     public EnmArticleStatus Status { get; set; }
 }
 
+// USECASES 
 // 2. Extension Class (MUST BE STATIC)
 /// <summary>Represents the ArticleExtensions type.</summary>
 public static class ArticleExtensions  {
-        
+    
     // 3. Extension Method Structure (this Article article)
     /// <summary>Checks whether an article has been published.</summary>
     /// <param name="article">The article to process.</param>
@@ -81,7 +82,7 @@ public class ExtensionMethodDemo {
         // 7. Calling an Extension Method
         Article firstArticle = articles[0];
         Console.WriteLine($"Is First Published? {firstArticle.IsPublished()}");
-            
+           
         // 8. Calling with additional parameter
         Console.WriteLine($"Short Title: {firstArticle.GetShortTitle(10)}");
 

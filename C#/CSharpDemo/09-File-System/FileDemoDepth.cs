@@ -207,6 +207,7 @@ public static class FileDemoDepth
         Console.WriteLine($"Decoded text: {textRead}");
     }
 
+    // write operation using string
     private static void FileStream(string workingDirectory)
     {
         Console.WriteLine("\n--- FileStream: direct byte access ---");

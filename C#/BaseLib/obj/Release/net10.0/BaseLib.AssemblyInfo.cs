@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BaseLib")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d33adaa9922758583f58a87e0f71d8f155977f41")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+639070b4bfe056b32836e5842b3d2eeeb41da72a")]
 [assembly: System.Reflection.AssemblyProductAttribute("BaseLib")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BaseLib")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,0 +1,44 @@
+1. Application Startup (The Boot Process)
+========================================================================
+When you run the application, the server looks here first to initialize the environment.
+-- Web.config: This is the master XML configuration file for your application. It holds database connection strings, application settings, and custom error pages. The server reads this before executing any code.
+-- Global.asax / Global.asax.cs: This is the entry point of your application. When the app pool starts, the Application_Start() method in Global.asax.cs fires. Its primary job is to call all the configuration files located in the App_Start foder to register routes, filters, and bundles.
+-- App_Start folder: Contains the specific configuration classes triggered by Global.asax.
+	- WebApiConfig.cs: Registers the routing rules for your Web API.
+	(ex: api/{controller}/{id})
+	- RouteConfig.cs: Registers routing rules for the standard MVC 	
+	pages (like the default home page)
+	- FilterConfig.cs: Registers global MVC filters, such as global 	error handling
+	- BundleConfig.cs: Minifies and combines multiple css and js 	files into single bundle to improve page load speed
+========================================================================
+
+
+2. Request Handling (The Core Logic)
+========================================================================
+Once the app is running and a request comes in, the routing rules send that request to these folders.
+-- Controllers: The brain of the operation. This is where your C# OOP logic lives.
+	- ValuesController.cs: A default Web API controller. It 	returns raw data and is where you write your API endpoints 	(GET, PUT, POST, DELETE)
+	- HomeController.cs: A standard MVC controller. It returns 	HTML web pages (Views).
+-- Models: Where you define your data structure. If you are working with generic collections like List<T>, you will define the T (e.g User or Product class) in this folder to represent the data moving in and out of your database.
+========================================================================
+
+
+3. The Frontend (Presentation Layer)
+========================================================================
+Even though this is an API project, the template includes a basic frontend to serve as a landing page and documentation site.
+-- Views: Contains the .cshtml files. When HomeController.cs executes, it renders the HTML from this folder to browser.
+-- Content: Houses static visual assets, primarily CSS files.
+-- Scripts: Contains static JavaScript files (client-side logic)
+-- favicon.ico: The small icon that appears in the browser tab.
+========================================================================
+
+
+4. Infrastructure & Metadata
+========================================================================
+These folders and files manages the project's dependencies and external connections.
+-- Areas (HelpPage): The Web API template automatically generates API documentation. The HelpPage acts as a mini-application within your main project, reading your API controllers to build a web page that documents your endpoints.
+--  packages.config: An XML file that lists all the NuGet packages installed in your project, along with their specific version numbers.
+-- References: The actual compiled .dll files that your project depends on, populated based on packages.config.
+-- Properties (AssemblyInfo.cs): Contains metadata about your compiled assembly, such as the version number, trademark, and GUID.
+-- App_Data: A secure folder meant for storing local, file-based databases (like SQL Server Express .mdf files) or XML data stores.
+-- Connected Services: A modern node for managing external service connections, such as Azure Storage, Application Insights, or WCF SOAP services

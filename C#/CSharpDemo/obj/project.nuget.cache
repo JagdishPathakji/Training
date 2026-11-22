@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "CKkc2Yo1agE=",
+  "dgSpecHash": "W50x5ll8SzI=",
   "success": true,
   "projectFilePath": "C:\\Users\\patha\\OneDrive\\Desktop\\Training\\C#\\CSharpDemo\\CSharpDemo.csproj",
   "expectedPackageFiles": [
@@ -11,6 +11,7 @@
     "C:\\Users\\patha\\.nuget\\packages\\k4os.hash.xxhash\\1.0.8\\k4os.hash.xxhash.1.0.8.nupkg.sha512",
     "C:\\Users\\patha\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\8.0.2\\microsoft.extensions.dependencyinjection.abstractions.8.0.2.nupkg.sha512",
     "C:\\Users\\patha\\.nuget\\packages\\mysql.data\\26.7.0\\mysql.data.26.7.0.nupkg.sha512",
+    "C:\\Users\\patha\\.nuget\\packages\\newtonsoft.json\\13.0.3\\newtonsoft.json.13.0.3.nupkg.sha512",
     "C:\\Users\\patha\\.nuget\\packages\\servicestack.common\\10.3.0\\servicestack.common.10.3.0.nupkg.sha512",
     "C:\\Users\\patha\\.nuget\\packages\\servicestack.interfaces\\10.3.0\\servicestack.interfaces.10.3.0.nupkg.sha512",
     "C:\\Users\\patha\\.nuget\\packages\\servicestack.ormlite\\10.3.0\\servicestack.ormlite.10.3.0.nupkg.sha512",

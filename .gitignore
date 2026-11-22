@@ -1,1 +1,13 @@
-.history
+# Visual Studio local files
+.vs/
+.history/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# .NET build output
+bin/
+obj/
+TestResults/
+artifacts/

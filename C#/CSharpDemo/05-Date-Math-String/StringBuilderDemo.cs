@@ -59,7 +59,7 @@ public class StringBuilderDemo
 
 
         // The default initial capacity is 16 characters.
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(1000);
 
         // Append
         sb.Append("Hello");

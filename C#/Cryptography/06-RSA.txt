@@ -1,0 +1,109 @@
+RSA is an asymmetric cryptographic algorithm. It used two mathematically related keys: a public key and a private key. The public key can be distributed to anyone, while the private key must be kept secret by its owner.
+
+The security of RSA is based on the practical difficulty of factoring a very large integer into its two prime factors. Multiplying two large prime numbers is computationally easy, but given only their product, finding the original prime factors is computationally infeasible when sufficiently large keys are used.
+
+1. RSA KEY pair
+An RSA key pair consists of:
+    Public key = (e,n)
+    Private key = (d,n)
+Here:
+    n = modulus
+    e = public exponent
+    d = private exponent
+The same n appears in both keys, but e is public and d is secret.
+
+
+2. RSA KEY GENERATION
+RSA begins by selecting two large prime numbers:
+    p and q
+These primes must be kept secret.
+
+Calaculate:
+    n = p x q
+The value n is called the RSA modulus.
+
+Next calculate Euler's totient:
+    o(n) = (p-1)(q-1)
+
+Then choose an integer e such that:
+    1 < e < o(n)
+and 
+    gcd(e,o(n)) = 1
+This means e and o(n) must be relatively prime.
+The value e becomes the public exponent.
+
+The private exponent d is calculated as the modular multiplication inverse of a modulo o(n)
+Therefore,
+    d × e ≡ 1 (mod φ(n))
+Equivalently:
+    d ≡ e⁻¹ (mod φ(n))
+This means:
+    (e × d) mod φ(n) = 1
+The value d is kept secret.
+
+Therefore:
+    Public Key = (e, n)
+    Private Key = (d, n)
+
+
+3. WHY ARE p and q IMPORTANT ?
+The security of RSA depends heavily on p and q.
+We publish:
+    n = p x q
+But we do not publish p and q.
+If an attacker could factor n and discover p and q, they could calculate:
+    φ(n) = (p - 1)(q - 1)
+Once φ(n) is known, the attacker can calculate d from:
+    d × e ≡ 1 (mod φ(n))
+Therefore, the attacker could obtain the private key.
+
+With sufficiently large RSA keys, factoring n is computationally infeasible using currently practical classical methods.
+
+
+5. RSA Encryption
+RSA encryption is used when confidentiality is required.
+Suppose Alice wants to send a secret message to Bob.
+
+Bob has:
+    Public Key = (e, n)
+    Private Key = (d, n)
+Bob gives his public key to Alice.
+
+Alice converts her plaintext into an integer m.
+The plaintext must satisfy:
+    0 ≤ m < n
+Alice encrypts it using Bob's public key:
+    c = mᵉ mod n
+Here:
+    m = plaintext represented as an integer
+    e = Bob's public exponent
+    n = Bob's modulus
+    c = ciphertext
+Alice sends c to Bob.
+
+Bob decrypts using his private key:
+    m = cᵈ mod n
+Therefore:
+    Encryption:
+        c = mᵉ mod n
+    Decryption:
+        m = cᵈ mod n
+
+
+6. RSA SIGNATURES
+RSA can be also be used for digital signatures. This is a completely different purpose from confidentiality. 
+
+Suppose Alice wants to send a message and prove:
+    - Message came from Alice
+    - Message was not modified
+    - Alice possesses the private key associated with her public key.
+Alice uses her private key to create a signature.
+
+
+Conceptually:
+    Signature = Sign(Hash(eMssage), Alice's private key)
+Bob receives:
+    Message + Signature
+Bob uses Alice's public key to verify:
+    Verify(Hash(Message), Signature, Alice's public key)
+If verification succeeds, Bob knows that the signature corresponds to Alice's public/private key pair.

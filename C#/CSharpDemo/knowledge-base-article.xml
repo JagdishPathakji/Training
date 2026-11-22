@@ -1,12 +1,11 @@
-﻿<?xml version="1.0" encoding="utf-16"?>
-<article xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <articleId>7a056fb1-50c9-4cf1-b479-ec0d0e63cd95</articleId>
-  <authorId>d754d1f5-9c7f-42ca-a0d7-144737f50ed0</authorId>
-  <publishedVersionId>8df08ae3-e749-4144-aa30-f409bd98b89a</publishedVersionId>
+﻿<article xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <articleId>5389b96b-daf7-4ce3-811e-56d2cf3d43de</articleId>
+  <authorId>4aadf93a-93b4-4296-8de8-eac64696485c</authorId>
+  <publishedVersionId>9b39242d-cabd-4848-bb07-f9fce52a5a01</publishedVersionId>
   <createdAt>2026-10-01T08:30:00Z</createdAt>
   <versions>
     <version>
-      <versionId>8df08ae3-e749-4144-aa30-f409bd98b89a</versionId>
+      <versionId>9b39242d-cabd-4848-bb07-f9fce52a5a01</versionId>
       <versionNumber>1</versionNumber>
       <title>Understanding SQL Joins</title>
       <status>Published</status>

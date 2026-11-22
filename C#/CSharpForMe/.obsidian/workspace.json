@@ -4,21 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "e106c1a28c9c779e",
+        "id": "5a51daf85f03351b",
         "type": "tabs",
         "children": [
           {
-            "id": "bca530d22a55331e",
+            "id": "df002e4fccb5692e",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "C-Sharp.md",
+                "file": "DOTNET Framework.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "C-Sharp"
+              "title": "DOTNET Framework"
             }
           }
         ]
@@ -100,7 +100,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "C-Sharp.md",
+                "file": "DOTNET Framework.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -189,11 +189,23 @@
       "bases:Create new base": false
     }
   },
-  "active": "bca530d22a55331e",
+  "active": "df002e4fccb5692e",
   "lastOpenFiles": [
+    "Pasted image 20261019192525.png",
+    "Pasted image 20261016232204.png",
+    "Pasted image 20261016101046.png",
+    "Pasted image 20261015202418.png",
+    "Pasted image 20261013010935.png",
+    "Pasted image 20261013010926.png",
+    "Pasted image 20261013010917.png",
+    "Pasted image 20261013005015.png",
+    "Pasted image 20261013005002.png",
+    "Pasted image 20261013004951.png",
+    "Pasted image 20261013004940.png",
+    "DOTNET Framework.md",
     "C-Sharp-ORMLite.pdf",
+    "C-Sharp.md",
     "Welcome.md",
-    "create a link.md",
-    "C-Sharp.md"
+    "create a link.md"
   ]
 }

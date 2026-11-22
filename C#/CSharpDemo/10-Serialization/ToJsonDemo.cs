@@ -83,7 +83,7 @@ public class ContentBlockExport
 public enum ArticleStatus
 {
     /// <summary>The draft value.</summary>
-    Draft,
+    Draft, // 0
     /// <summary>The pending review value.</summary>
     PendingReview,
     /// <summary>The published value.</summary>
@@ -102,7 +102,7 @@ public enum ContentBlockType
     /// <summary>The code value.</summary>
     Code
 }
-
+// newtonsoft json and annotation
 /// <summary>Represents the ToJsonDemo type.</summary>
 public static class ToJsonDemo
 {
@@ -164,7 +164,7 @@ public static class ToJsonDemo
                     Console.WriteLine(
                         $"  {block.SequenceOrder}. [{block.Type}] {block.Content}");
                 }
-            }
+            }T
         }
         catch (JsonException exception)
         {

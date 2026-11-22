@@ -33,7 +33,8 @@ public class Student {
         Console.WriteLine($"Hi, I am {Name}, age {Age}.");
     }
 }
-
+// dynamic type requirement and usecase
+// 
 /// <summary>Represents the DynamicExample type.</summary>
 public class DynamicExample {
 
@@ -41,7 +42,7 @@ public class DynamicExample {
     public static void Run() {
 
         Console.WriteLine("=== DYNAMIC TYPE DEMO ===");
-            
+          
         // 1. Basic dynamic usage
         dynamic value = "Jagdish";
         Console.WriteLine(value);

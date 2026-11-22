@@ -56,6 +56,10 @@
               "target": "Package",
               "version": "[26.7.0, )"
             },
+            "Newtonsoft.Json": {
+              "target": "Package",
+              "version": "[13.0.3, )"
+            },
             "ServiceStack.OrmLite.MySql": {
               "target": "Package",
               "version": "[10.3.0, )"

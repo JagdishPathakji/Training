@@ -1,0 +1,130 @@
+AES (Advanced Encryption Standard) — Complete Working
+    AES = Advanced Encryption Standard
+    It is a symmetric-key block cipher
+    Same secret key is used for encryption and decryption
+    Standardized by NIST in 2001
+    Based on the Rijndael cipher (block based, symmetric)
+    AES operates on fixed-size blocks:
+        Block size = 128 bits = 16 bytes
+    AES supports three key sizes:
+        AES-128 → 128-bit key → 10 rounds
+        AES-192 → 192-bit key → 12 rounds
+        AES-256 → 256-bit key → 14 rounds
+    Larger key size means a larger keyspace and more rounds.
+
+1. Input to AES
+    AES encryption takes:
+        Plaintext
+        Secret key
+    AES processes plaintext in 128-bit blocks.
+    If plaintext is larger than 16 bytes:
+        It is divided into multiple blocks.
+
+2. AES State
+    AES represents each 16-byte plaintext block as a 4 × 4 byte matrix called the State.
+    16 bytes
+        b0  b4  b8  b12
+        b1  b5  b9  b13
+        b2  b6  b10  b14
+        b3  b7  b11  b15
+    Bytes are filled column by column, not row by row.
+
+3. AES Overall Encryption Flow
+    AES encryption consists of:
+        Key Expansion
+        Initial AddRoundKey
+        Main rounds
+        Final round
+
+4. Key Expansion
+    The original secret key is not directly reused unchanged in every round.
+    AES generates a different Round Key for every round.
+    This process is called Key Expansion or Key Schedule.
+    AES-128:
+        Original key = 16 bytes
+        AES-128 generates:
+        11 round keys
+        Initial key + 10 round keys
+
+5. Initial AddRoundKey
+    Before the main AES rounds begin:
+        State is XORed with Round Key 0.
+    It is the only operation in the initial step.
+
+6. Main AES Round
+    Every normal AES round performs four operations:
+        SubBytes
+            ↓
+        ShiftRows
+            ↓
+        MixColumns
+            ↓
+        AddRoundKey
+    For AES-128:
+    Rounds 1–9 use all four operations. Round 10 does not include MixColumns operation.
+
+7. SubBytes
+    Every byte in the State is independently substituted.
+    AES uses a fixed S-box (Substitution Box).
+    The S-box contains a mapping for all 256 possible byte values.
+    Provides confusion. [relation between secret key and ciphertext]
+
+8. ShiftRows
+    Rows of the State are shifted left by row number.
+
+9. MixColumns
+    Each column is transformed independently.
+    Basically multiplied by a 4 x 1 column matrix.
+    Result is new state matrix. 
+    MixColumns provides strong diffusion. [relation between plaintext and ciphertext]
+
+10. AddRoundKey
+    The transformed State is XORed with the current round key.
+
+11. Final AES Round
+    The final round is slightly different.
+    It performs:
+        SubBytes
+            ↓
+        ShiftRows
+            ↓
+        AddRoundKey
+    MixColumns is NOT performed in the final round.
+
+12. Final ouput after AddRoundKey is Ciphertext.
+
+13. AES Decryption
+    Decryption reverses the encryption transformations.
+    It uses the same secret key.
+    AES uses inverse operations:
+        Inverse ShiftRows
+                ↓
+        Inverse SubBytes
+                ↓
+        AddRoundKey
+                ↓
+        Inverse MixColumns
+
+14. Use Cases in Development & Software Engineering
+Database encryption
+    Encrypt sensitive fields before storing them.
+Application secrets
+    Protect sensitive application data when encryption is appropriate.
+File encryption
+    Encrypt documents, backups, configuration exports, etc.
+Cloud storage
+    Encrypt data before or during storage.
+API/backend systems
+    Protect sensitive application payloads at the application layer when required.
+Backup encryption
+    Protect database and application backups.
+Mobile applications
+    Encrypt sensitive locally stored data.
+Payment/financial systems
+    Protect sensitive information, subject to applicable security standards.
+Enterprise applications
+    Encrypt personally identifiable or confidential business data.
+Secure configuration
+    Encrypt secrets or sensitive configuration values rather than keeping them as plaintext.
+Microservices
+    Protect sensitive data passed between services when application-level encryption is required.

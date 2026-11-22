@@ -101,3 +101,4 @@ C:\Users\patha\AppData\Local\Temp\CSharpDemo-docs-final-build\CSharpDemo.deps.js
 C:\Users\patha\AppData\Local\Temp\CSharpDemo-docs-final-build\CSharpDemo.runtimeconfig.json
 C:\Users\patha\AppData\Local\Temp\CSharpDemo-docs-final-build\CSharpDemo.dll
 C:\Users\patha\AppData\Local\Temp\CSharpDemo-docs-final-build\CSharpDemo.pdb
+C:\Users\patha\OneDrive\Desktop\Training\C#\CSharpDemo\bin\Debug\net10.0\Newtonsoft.Json.dll

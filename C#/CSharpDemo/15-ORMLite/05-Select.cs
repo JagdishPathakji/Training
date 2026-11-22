@@ -214,10 +214,11 @@ public static class SelectDemo
 
         SqlExpression<Category> query = db
             .From<Category>()
-            .Where(category => category.Name.Contains(searchText));
+            .Where(category => Sql.In(category.CategoryId, new[] { 1, 2, 3 }));
 
         Console.WriteLine("The query is now built; Select executes it:");
         ShowCategories(db.Select(query));
+        // Sql.IN
     }
 
     private static void OrderCategories(System.Data.IDbConnection db)

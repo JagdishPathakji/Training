@@ -1,0 +1,27 @@
+Digital Signature — Steps
+
+    Sender generates a public key + private key pair.
+    Sender creates the original message/data.
+    Sender applies a hash function such as SHA-256 to the message.
+    Hash function produces a message digest/hash.
+    Sender signs the hash using their private key.
+    The output is the digital signature.
+
+    Sender sends:
+        Original message
+        Digital signature
+
+    Receiver receives the message and signature.
+    Receiver hashes the received message using the same hash algorithm.
+    Receiver uses the sender's public key to verify the digital signature.
+    Verification checks whether the signature corresponds to the received message/hash and public key.
+    
+    If verification succeeds:
+        Message integrity is confirmed
+        Signature corresponds to the private key
+        Sender identity can be established if the public key is trusted
+
+    If verification fails:
+        Message may have been modified, or
+        Signature may be invalid, or
+        The wrong public key may have been used.
