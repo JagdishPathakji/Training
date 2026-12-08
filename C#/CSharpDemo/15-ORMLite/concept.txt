@@ -1,0 +1,27 @@
+Update:
+UPDATE tag
+SET name = 'database'
+WHERE tag_id = 1;
+
+Update      → sends all mapped writable fields in the object
+UpdateOnly  → sends only the selected field(s)
+
+Save is a convenience “insert or update based on the object’s primary-key state.”
+
+INSERT INTO tag (tag_id, name)
+VALUES (1, 'database')
+ON DUPLICATE KEY UPDATE
+    name = VALUES(name);
+
+UpdateAdd: This is for atomic arithmetic changes, not for inserting or replacing a whole record.
+UPDATE user_rating
+SET rating_value = rating_value + 0.5
+WHERE article_id = @articleId
+  AND user_id = @userId;
+
+Insert       → always create a row
+Update       → change an existing row; missing row stays missing
+UpdateOnly   → change only specified fields
+Save         → object-key-based insert or update convenience
+Upsert       → database insert; conflict means update
+UpdateAdd    → add/subtract directly in an existing database value

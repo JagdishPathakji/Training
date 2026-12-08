@@ -1,11 +1,11 @@
 {
-  "articleId": "da2c56e8-bfed-4802-a19b-75ece14f092a",
-  "authorId": "bcf4f77c-4235-4ba3-a82a-8153372c01bc",
-  "publishedVersionId": "6c340040-b81e-4c07-a166-cef8c317abfc",
+  "articleId": "b8ab5a13-8911-4954-92e7-9115de13f763",
+  "authorId": "bb261e8d-b26d-40cd-b731-e490fe42a863",
+  "publishedVersionId": "68d99921-732d-4b3e-9e0f-efa4fcb67a6c",
   "createdAt": "2026-10-01T08:30:00Z",
   "versions": [
     {
-      "versionId": "6c340040-b81e-4c07-a166-cef8c317abfc",
+      "versionId": "68d99921-732d-4b3e-9e0f-efa4fcb67a6c",
       "versionNumber": 1,
       "title": "Understanding SQL Joins",
       "status": "Published",
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "versionId": "6fc9cf03-98b8-4b6c-bb1a-8779a2fa8f5d",
+      "versionId": "73f72446-26fd-429d-931f-6a38a96cb0c1",
       "versionNumber": 2,
       "title": "Understanding SQL Joins: Updated",
       "status": "PendingReview",

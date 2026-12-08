@@ -164,19 +164,19 @@ public static class ToJsonDemo
                     Console.WriteLine(
                         $"  {block.SequenceOrder}. [{block.Type}] {block.Content}");
                 }
-            }T
+            }
         }
         catch (JsonException exception)
         {
             Console.WriteLine($"JSON processing failed: {exception.Message}");
         }
-        catch (IOException exception)
-        {
-            Console.WriteLine($"File operation failed: {exception.Message}");
-        }
         catch (UnauthorizedAccessException exception)
         {
             Console.WriteLine($"Permission denied: {exception.Message}");
+        }
+        catch (IOException exception)
+        {
+            Console.WriteLine($"File operation failed: {exception.Message}");
         }
     }
 

@@ -23,6 +23,7 @@ namespace FrameworkDemo
 
             config.EnableCors(cors);
 
+
             // Return JSON instead of XML by default.
             config.Formatters.Remove(
                 config.Formatters.XmlFormatter);

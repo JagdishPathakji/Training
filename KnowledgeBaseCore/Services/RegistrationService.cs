@@ -2,6 +2,7 @@
 using KnowledgeBaseCore.Data.Models;
 using KnowledgeBaseCore.Data.Repositories;
 using KnowledgeBaseCore.Services.Security;
+using Microsoft.Extensions.Logging;
 
 namespace KnowledgeBaseCore.Services;
 
@@ -12,15 +13,20 @@ public sealed class RegistrationService
     private readonly UserRepository _userRepository;
     private readonly RoleRepository _roleRepository;
     private readonly IPasswordHashingService _passwordHashingService;
+    private readonly ILogger<RegistrationService> _logger;
+    private static readonly EventId RegistrationSucceededEvent =
+    new EventId(1003, "RegistrationSucceeded");
 
     public RegistrationService(
         UserRepository userRepository,
         RoleRepository roleRepository,
-        IPasswordHashingService passwordHashingService)
+        IPasswordHashingService passwordHashingService,
+        ILogger<RegistrationService> logger)
     {
         _userRepository = userRepository;
         _roleRepository = roleRepository;
         _passwordHashingService = passwordHashingService;
+        _logger = logger;
     }
 
     public UserRecord Register(RegisterRequest request)
@@ -47,8 +53,17 @@ public sealed class RegistrationService
             Bio = request.Bio
         };
 
-        return _userRepository.CreateUser(
+        UserRecord registeredUser  = _userRepository.CreateUser(
             user,
             reviewerRole.RoleId);
+
+        string registeredUserId = Convert.ToBase64String(registeredUser.UserId);
+
+        _logger.LogInformation(RegistrationSucceededEvent,
+            "User {UserId} registered successfully with role {RoleName}.",
+            registeredUserId,
+            reviewerRole.RoleName);
+
+        return registeredUser;
     }
 }

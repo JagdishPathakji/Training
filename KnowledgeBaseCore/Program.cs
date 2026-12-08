@@ -8,6 +8,7 @@ using KnowledgeBaseCore.Services.LifetimeDemo;
 using KnowledgeBaseCore.Services.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
+
 using Microsoft.IdentityModel.Tokens;
 using ServiceStack.Data;
 using ServiceStack.OrmLite;

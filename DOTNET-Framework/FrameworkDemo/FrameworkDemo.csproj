@@ -274,9 +274,9 @@
     <Compile Include="Models\LoginRequest.cs" />
     <Compile Include="Models\RegisterRequest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="StartUp.cs" />
     <None Include="readme\02-uptostartup.md" />
     <None Include="readme\05-tracing-login.md" />
-    <Compile Include="StartUp.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Areas\HelpPage\HelpPage.css" />

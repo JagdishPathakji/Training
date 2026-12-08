@@ -276,9 +276,8 @@ public static class SelectDemo
 
     private static void SelectCategoryNames(System.Data.IDbConnection db)
     {
-        SqlExpression<Category> query = db
-            .From<Category>()
-            .Select(category => category.Name);
+        // from, in
+        SqlExpression<Category> query = db.From<Category>().Select(category => category.Name);
 
         List<string> names = db.Column<string>(query);
         foreach (string name in names)
@@ -292,8 +291,9 @@ public static class SelectDemo
         SqlExpression<ArticleVersion> query = db
             .From<ArticleVersion>()
             .SelectDistinct(version => version.StatusId);
-
+        
         List<int> statusIds = db.Column<int>(query);
+        db.Select<Category>(Sql.In<Category>(statusIds));
         Console.WriteLine($"Distinct status IDs: {string.Join(", ", statusIds)}");
     }
 

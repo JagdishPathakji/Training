@@ -1,4 +1,4 @@
-﻿using System.Configuration;
+using System.Configuration;
 using Microsoft.Owin;
 using Microsoft.Owin.Security;
 // Middleware implementation for JWT Bearer authentication

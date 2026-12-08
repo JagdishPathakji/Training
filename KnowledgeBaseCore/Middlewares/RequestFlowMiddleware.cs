@@ -2,18 +2,21 @@
 using ServiceStack;
 using System;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 
 namespace KnowledgeBaseCore.Middlewares
 {
     public sealed class RequestFlowMiddleware
     {
         private readonly RequestDelegate _next;
+        private readonly ILogger<RequestFlowMiddleware> _logger;
 
-        public RequestFlowMiddleware(RequestDelegate next)
+        public RequestFlowMiddleware(RequestDelegate next, ILogger<RequestFlowMiddleware> logger)
         {
             _next = next;
+            _logger = logger;
         }
-
+        
         public Task Invoke(HttpContext context)
         {
 
@@ -38,7 +41,10 @@ namespace KnowledgeBaseCore.Middlewares
                     "The request was handled by middleware.");
             }
 
-            Console.WriteLine($"Before next middleware: {context.Request.Method} {context.Request.Path}");
+            _logger.LogInformation(
+                "Request {RequestMethod} {RequestPath} reached the custom middleware.",
+                context.Request.Method,
+                context.Request.Path);
 
             /*
             The callback runs as part of ASP.NET Core completing the response, after the server has finished sending it. It’s suitable for logging or cleanup. At that point, the response has already been sent, so the callback can’t change what the client receives.
@@ -61,8 +67,11 @@ namespace KnowledgeBaseCore.Middlewares
 
             context.Response.OnCompleted(() =>
             {
-                Console.WriteLine(
-                    $"Response finished with status: {context.Response.StatusCode}");
+                _logger.LogInformation(
+                    "Request {RequestMethod} {RequestPath} completed with status code {StatusCode}.",
+                    context.Request.Method,
+                    context.Request.Path,
+                    context.Response.StatusCode);
 
                 return Task.CompletedTask;
             });

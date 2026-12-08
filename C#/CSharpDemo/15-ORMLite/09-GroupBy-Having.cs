@@ -90,6 +90,7 @@ public static class GroupByHavingDemo
             }
         }
 
+        // dictionary
         Console.WriteLine("\n--- Users with more than 10 comments (GROUP BY + HAVING) ---");
         SqlExpression<UserComment> commentCountQuery = db
             .From<UserComment>()

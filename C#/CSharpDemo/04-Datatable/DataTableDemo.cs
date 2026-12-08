@@ -13,7 +13,6 @@ public class DataTableDemo
         ConsoleHelper.Clear();
 
         Console.WriteLine("=== DATATABLE DEMO ===");
-
         DataTable articleVersions = CreateArticleVersionsTable();
         DataTable statuses = CreateStatusTable();
 

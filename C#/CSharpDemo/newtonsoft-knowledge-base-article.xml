@@ -1,0 +1,29 @@
+<article>
+  <articleId>7d856d03-509c-4e5b-aa3d-a508d3d216b6</articleId>
+  <authorId>21fefb81-01e6-4dec-8d56-e4c7c0c55233</authorId>
+  <title>Understanding SQL Joins</title>
+  <createdAt>2026-10-01T08:30:00Z</createdAt>
+  <tags>sql</tags>
+  <tags>database</tags>
+  <tags>tutorial</tags>
+  <versions>
+    <versionNumber>1</versionNumber>
+    <status>Published</status>
+    <contentBlocks>
+      <type>Heading</type>
+      <content>What is a join?</content>
+    </contentBlocks>
+    <contentBlocks>
+      <type>Paragraph</type>
+      <content>A join combines related rows from database tables.</content>
+    </contentBlocks>
+  </versions>
+  <versions>
+    <versionNumber>2</versionNumber>
+    <status>PendingReview</status>
+    <contentBlocks json:Array="true" xmlns:json="http://james.newtonking.com/projects/json">
+      <type>Code</type>
+      <content>SELECT * FROM USER_ROLE;</content>
+    </contentBlocks>
+  </versions>
+</article>

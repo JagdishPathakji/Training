@@ -26,7 +26,7 @@ public static class UpsertDemo
                 break;
         }
     }
-
+    
     private static void UpsertNewTag(System.Data.IDbConnection db)
     {
         Console.Write("Enter the new tag name: ");

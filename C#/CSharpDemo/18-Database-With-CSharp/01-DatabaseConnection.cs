@@ -20,7 +20,7 @@ internal static class DatabaseConnection {
         if(!string.Equals(builder.Database,"knowledge_base",StringComparison.OrdinalIgnoreCase)) {
             throw new InvalidOperationException("The connection string must target knowledge_base database");
         }
-    
+     
         return new MySqlConnection(builder.ConnectionString);
     }
 }

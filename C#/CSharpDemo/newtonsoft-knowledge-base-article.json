@@ -1,0 +1,37 @@
+{
+  "articleId": "f923abbe-c9fa-4074-a18f-7acbaa604619",
+  "authorId": "ac30652d-fda0-4e47-b2aa-c53d9698d53f",
+  "title": "Understanding SQL Joins",
+  "createdAt": "2026-10-01T08:30:00Z",
+  "tags": [
+    "sql",
+    "database",
+    "tutorial"
+  ],
+  "versions": [
+    {
+      "versionNumber": 1,
+      "status": "Published",
+      "contentBlocks": [
+        {
+          "type": "Heading",
+          "content": "What is a join?"
+        },
+        {
+          "type": "Paragraph",
+          "content": "A join combines related rows from database tables."
+        }
+      ]
+    },
+    {
+      "versionNumber": 2,
+      "status": "PendingReview",
+      "contentBlocks": [
+        {
+          "type": "Code",
+          "content": "SELECT * FROM USER_ROLE;"
+        }
+      ]
+    }
+  ]
+}

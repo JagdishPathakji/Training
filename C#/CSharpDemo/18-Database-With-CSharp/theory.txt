@@ -1,4 +1,9 @@
-Topic 1 — C# ↔ MySQL: What do we need?________________________________________________________________________
+ExecuteNonQuery() - 	No result rows; you only need affected row count
+ExecuteScalar() -       One value: first column of first row
+ExecuteReader() -       Multiple rows or columns
+
+Topic 1 — C# ↔ MySQL: What do we need?
+________________________________________________________________________
 Before CRUD with DB using C#, we need to understand how a C# program establishes communication with MySQL. C# does not natively know how to communicate with MySQL. We use a MySQL.NET driver / connector.
 
 The basic pieces are:
