@@ -792,6 +792,7 @@ namespace FrameworkDemo.Controllers
         /// </remarks>
         /// <param name="username">The username of the author whose articles are requested.</param>
         /// <returns>A list of published articles in V2 nested format.</returns>
+        /// types of versioning
         [HttpGet]
         [Route("api/v2/authors/{username}/articles")]
         [Authorize]
@@ -830,6 +831,652 @@ namespace FrameworkDemo.Controllers
             }
             catch (Exception)
             {
+                return InternalServerError();
+            }
+        }
+
+
+        /// <summary>
+        /// Submits the author's draft article for editor review.
+        /// </summary>
+        /// <param name="articleId">ID of the article to submit.</param>
+        /// <returns>The article ID and its new status.</returns>
+        [HttpPost]
+        [Route("api/articles/{articleId:guid}/submit-for-review")]
+        [Authorize(Roles = "Author")]
+        [SwaggerResponse(
+            HttpStatusCode.OK,
+            "The draft was submitted for editor review.")]
+        [SwaggerResponse(
+            HttpStatusCode.Unauthorized,
+            "Authentication is required or the JWT is invalid or expired.")]
+        [SwaggerResponse(
+            HttpStatusCode.Forbidden,
+            "The authenticated user does not have the Author role.")]
+        [SwaggerResponse(
+            HttpStatusCode.Conflict,
+            "The article does not belong to the caller or is no longer a Draft.")]
+        [SwaggerResponse(
+            HttpStatusCode.InternalServerError,
+            "A database or server error occurred.")]
+        public IHttpActionResult SubmitForReview(Guid articleId)
+        {
+            string username = User.Identity.Name;
+
+            if (String.IsNullOrWhiteSpace(username))
+            {
+                return Unauthorized();
+            }
+
+            string query = @"
+                UPDATE ARTICLE_VERSION av
+                INNER JOIN `USER` u
+                    ON u.user_id = av.created_by
+                SET av.status_id = (
+                    SELECT status_id
+                    FROM STATUS
+                    WHERE status_name = @ReviewStatus
+                )
+                WHERE av.article_id = UUID_TO_BIN(@ArticleId, 1)
+                  AND u.username = @Username
+                  AND av.status_id = (
+                      SELECT status_id
+                      FROM STATUS
+                      WHERE status_name = @DraftStatus
+                  );";
+
+            try
+            {
+                using (MySqlConnection connection = DatabaseConnection.Create())
+                {
+                    connection.Open();
+
+                    using (MySqlCommand command =
+                        new MySqlCommand(query, connection))
+                    {
+                        command.Parameters.Add(
+                            "@ArticleId",
+                            MySqlDbType.VarChar,
+                            36).Value = articleId.ToString();
+
+                        command.Parameters.Add(
+                            "@Username",
+                            MySqlDbType.VarChar,
+                            100).Value = username;
+
+                        command.Parameters.Add(
+                            "@ReviewStatus",
+                            MySqlDbType.VarChar,
+                            50).Value = "Pending Editor Review";
+
+                        command.Parameters.Add(
+                            "@DraftStatus",
+                            MySqlDbType.VarChar,
+                            50).Value = "Draft";
+
+                        int rowsUpdated = command.ExecuteNonQuery();
+
+                        if (rowsUpdated != 1)
+                        {
+                            return Content(
+                                HttpStatusCode.Conflict,
+                                new
+                                {
+                                    message = "The article may not belong to you or may no longer be a Draft."
+                                });
+                        }
+                    }
+                }
+
+                return Ok(new
+                {
+                    articleId = articleId,
+                    status = "Pending Editor Review"
+                });
+            }
+            catch (MySqlException exception)
+            {
+                System.Diagnostics.Debug.WriteLine(exception);
+                return InternalServerError();
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Debug.WriteLine(exception);
+                return InternalServerError();
+            }
+        }
+
+        /// <summary>
+        /// Lists articles waiting for editor review.
+        /// </summary>
+        /// <returns>Pending articles with their author and version details.</returns>
+        [HttpGet]
+        [Route("api/articles/pending-review")]
+        [Authorize(Roles = "Editor")]
+        [ResponseType(typeof(List<PendingReviewArticleResponse>))]
+        [SwaggerResponse(
+            HttpStatusCode.OK,
+            "Pending review articles retrieved.",
+            typeof(List<PendingReviewArticleResponse>))]
+        [SwaggerResponse(
+            HttpStatusCode.Unauthorized,
+            "Authentication is required or the JWT is invalid or expired.")]
+        [SwaggerResponse(
+            HttpStatusCode.Forbidden,
+            "The authenticated user does not have the Editor role.")]
+        [SwaggerResponse(
+            HttpStatusCode.InternalServerError,
+            "A database or server error occurred.")]
+        public IHttpActionResult GetPendingReviewArticles()
+        {
+            string query = @"
+                SELECT
+                    BIN_TO_UUID(av.article_id, 1) AS ArticleId,
+                    BIN_TO_UUID(av.version_id, 1) AS VersionId,
+                    av.title AS Title,
+                    u.username AS AuthorUsername,
+                    av.created_at AS VersionCreatedAt
+                FROM ARTICLE_VERSION av
+                INNER JOIN `USER` u
+                    ON u.user_id = av.created_by
+                WHERE av.status_id = (
+                    SELECT status_id
+                    FROM STATUS
+                    WHERE status_name = @PendingStatus
+                )
+                ORDER BY av.created_at ASC;";
+
+            List<PendingReviewArticleResponse> articles =
+                new List<PendingReviewArticleResponse>();
+
+            try
+            {
+                using (MySqlConnection connection = DatabaseConnection.Create())
+                {
+                    connection.Open();
+
+                    using (MySqlCommand command = new MySqlCommand(query, connection))
+                    {
+                        command.Parameters.Add(
+                            "@PendingStatus",
+                            MySqlDbType.VarChar,
+                            50).Value = "Pending Editor Review";
+
+                        using (MySqlDataReader reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                articles.Add(new PendingReviewArticleResponse
+                                {
+                                    ArticleId = Guid.Parse(
+                                        reader.GetString("ArticleId")),
+
+                                    VersionId = Guid.Parse(
+                                        reader.GetString("VersionId")),
+
+                                    Title = reader.GetString("Title"),
+
+                                    AuthorUsername =
+                                        reader.GetString("AuthorUsername"),
+
+                                    VersionCreatedAt =
+                                        reader.GetDateTime("VersionCreatedAt")
+                                });
+                            }
+                        }
+                    }
+                }
+
+                return Ok(articles);
+            }
+            catch (MySqlException exception)
+            {
+                System.Diagnostics.Debug.WriteLine(exception);
+                return InternalServerError();
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Debug.WriteLine(exception);
+                return InternalServerError();
+            }
+        }
+
+        /// <summary>
+        /// Gets the details and content of an article awaiting review.
+        /// </summary>
+        /// <param name="articleId">ID of the article to review.</param>
+        /// <returns>The pending article and its ordered content blocks.</returns>
+        [HttpGet]
+        [Route("api/articles/{articleId:guid}/review-details")]
+        [Authorize(Roles = "Editor")]
+        [ResponseType(typeof(ArticleReviewDetailsResponse))]
+        [SwaggerResponse(
+            HttpStatusCode.OK,
+            "Pending article details retrieved.",
+            typeof(ArticleReviewDetailsResponse))]
+        [SwaggerResponse(
+            HttpStatusCode.Unauthorized,
+            "Authentication is required or the JWT is invalid or expired.")]
+        [SwaggerResponse(
+            HttpStatusCode.Forbidden,
+            "The authenticated user does not have the Editor role.")]
+        [SwaggerResponse(
+            HttpStatusCode.NotFound,
+            "The article is not waiting for review.")]
+        [SwaggerResponse(
+            HttpStatusCode.InternalServerError,
+            "A database or server error occurred.")]
+        public IHttpActionResult GetPendingReviewArticleDetails(Guid articleId)
+        {
+            string articleQuery = @"
+                SELECT
+                    BIN_TO_UUID(av.version_id, 1) AS VersionId,
+                    av.title AS Title,
+                    u.username AS AuthorUsername,
+                    av.created_at AS VersionCreatedAt
+                FROM ARTICLE_VERSION av
+                INNER JOIN `USER` u
+                    ON u.user_id = av.created_by
+                WHERE av.article_id = UUID_TO_BIN(@ArticleId, 1)
+                  AND av.status_id = (
+                      SELECT status_id
+                      FROM STATUS
+                      WHERE status_name = @PendingStatus
+                  )
+                LIMIT 1;";
+
+            string blocksQuery = @"
+                SELECT
+                    bt.type_name AS BlockType,
+                    cb.content_data AS Content,
+                    cb.sequence_order AS SequenceOrder
+                FROM CONTENT_BLOCK cb
+                INNER JOIN BLOCK_TYPE bt
+                    ON bt.block_type_id = cb.block_type_id
+                WHERE cb.version_id = UUID_TO_BIN(@VersionId, 1)
+                ORDER BY cb.sequence_order;";
+
+            try
+            {
+                using (MySqlConnection connection = DatabaseConnection.Create())
+                {
+                    connection.Open();
+
+                    ArticleReviewDetailsResponse response = null;
+
+                    using (MySqlCommand command =
+                        new MySqlCommand(articleQuery, connection))
+                    {
+                        command.Parameters.Add(
+                            "@ArticleId",
+                            MySqlDbType.VarChar,
+                            36).Value = articleId.ToString();
+
+                        command.Parameters.Add(
+                            "@PendingStatus",
+                            MySqlDbType.VarChar,
+                            50).Value = "Pending Editor Review";
+
+                        using (MySqlDataReader reader = command.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                response = new ArticleReviewDetailsResponse
+                                {
+                                    ArticleId = articleId,
+                                    VersionId = Guid.Parse(
+                                        reader.GetString("VersionId")),
+                                    Title = reader.GetString("Title"),
+                                    AuthorUsername =
+                                        reader.GetString("AuthorUsername"),
+                                    VersionCreatedAt =
+                                        reader.GetDateTime("VersionCreatedAt")
+                                };
+                            }
+                        }
+                    }
+
+                    if (response == null)
+                    {
+                        return NotFound();
+                    }
+
+                    using (MySqlCommand command =
+                        new MySqlCommand(blocksQuery, connection))
+                    {
+                        command.Parameters.Add(
+                            "@VersionId",
+                            MySqlDbType.VarChar,
+                            36).Value = response.VersionId.ToString();
+
+                        using (MySqlDataReader reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                int contentOrdinal =
+                                    reader.GetOrdinal("Content");
+
+                                response.Blocks.Add(
+                                    new ArticleReviewContentBlockResponse
+                                    {
+                                        Type = reader.GetString("BlockType"),
+                                        Content = reader.IsDBNull(contentOrdinal)
+                                            ? null
+                                            : reader.GetString(contentOrdinal),
+                                        SequenceOrder =
+                                            reader.GetInt32("SequenceOrder")
+                                    });
+                            }
+                        }
+                    }
+
+                    return Ok(response);
+                }
+            }
+            catch (MySqlException exception)
+            {
+                System.Diagnostics.Debug.WriteLine(exception);
+                return InternalServerError();
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Debug.WriteLine(exception);
+                return InternalServerError();
+            }
+        }
+
+
+        /// <summary>
+        /// Records an Editor's decision on an article awaiting review.
+        /// </summary>
+        /// <param name="articleId">ID of the article being reviewed.</param>
+        /// <param name="request">The decision and required feedback.</param>
+        [HttpPost]
+        [Route("api/articles/{articleId:guid}/review-decision")]
+        [Authorize(Roles = "Editor")]
+        [SwaggerResponse(HttpStatusCode.OK, "The Editor's decision was saved.")]
+        [SwaggerResponse(HttpStatusCode.BadRequest, "The request or decision is invalid.")]
+        [SwaggerResponse(HttpStatusCode.Forbidden, "The Editor cannot review their own article.")]
+        [SwaggerResponse(HttpStatusCode.NotFound, "The article is not waiting for review.")]
+        [SwaggerResponse(HttpStatusCode.InternalServerError, "A database or server error occurred.")]
+        public IHttpActionResult DecideArticleReview(
+            Guid articleId,
+            [FromBody] ArticleReviewDecisionRequest request)
+        {
+            if (request == null)
+            {
+                return BadRequest("Request body is required.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            string decision = request.Decision.Trim();
+
+            if (String.Equals(decision, "Published",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                decision = "Published";
+            }
+            else if (String.Equals(decision, "Rejected",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                decision = "Rejected";
+            }
+            else if (String.Equals(decision, "Needs Improvement",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                decision = "Needs Improvement";
+            }
+            else
+            {
+                return BadRequest(
+                    "Decision must be Published, Rejected, or Needs Improvement.");
+            }
+
+            string feedback = request.Feedback.Trim();
+
+            if (String.IsNullOrWhiteSpace(feedback))
+            {
+                return BadRequest("Review feedback is required.");
+            }
+
+            string editorUsername = User.Identity.Name;
+
+            if (String.IsNullOrWhiteSpace(editorUsername))
+            {
+                return Unauthorized();
+            }
+
+            string editorIdQuery = @"
+                SELECT BIN_TO_UUID(user_id, 1)
+                FROM `USER`
+                WHERE username = @Username
+                LIMIT 1;";
+
+            string pendingVersionQuery = @"
+                SELECT
+                    BIN_TO_UUID(version_id, 1) AS VersionId,
+                    BIN_TO_UUID(created_by, 1) AS AuthorId,
+                    (SELECT username
+                     FROM `USER`
+                     WHERE user_id = ARTICLE_VERSION.created_by) AS AuthorUsername
+                FROM ARTICLE_VERSION
+                WHERE article_id = UUID_TO_BIN(@ArticleId, 1)
+                  AND status_id = (
+                      SELECT status_id
+                      FROM STATUS
+                      WHERE status_name = @PendingStatus
+                  )
+                FOR UPDATE;";
+
+            try
+            {
+                using (MySqlConnection connection = DatabaseConnection.Create())
+                {
+                    connection.Open();
+
+                    using (MySqlTransaction transaction = connection.BeginTransaction())
+                    {
+                        try
+                        {
+                            Guid editorId;
+
+                            using (MySqlCommand command = new MySqlCommand(
+                                editorIdQuery, connection, transaction))
+                            {
+                                command.Parameters.Add(
+                                    "@Username",
+                                    MySqlDbType.VarChar,
+                                    100).Value = editorUsername;
+
+                                object result = command.ExecuteScalar();
+
+                                if (result == null || result == DBNull.Value)
+                                {
+                                    transaction.Rollback();
+                                    return Unauthorized();
+                                }
+
+                                editorId = Guid.Parse(Convert.ToString(result));
+                            }
+
+                            Guid versionId;
+                            Guid authorId;
+                            string authorUsername;
+
+                            using (MySqlCommand command = new MySqlCommand(
+                                pendingVersionQuery, connection, transaction))
+                            {
+                                command.Parameters.Add(
+                                    "@ArticleId",
+                                    MySqlDbType.VarChar,
+                                    36).Value = articleId.ToString();
+
+                                command.Parameters.Add(
+                                    "@PendingStatus",
+                                    MySqlDbType.VarChar,
+                                    50).Value = "Pending Editor Review";
+
+                                using (MySqlDataReader reader = command.ExecuteReader())
+                                {
+                                    if (!reader.Read())
+                                    {
+                                        transaction.Rollback();
+                                        return NotFound();
+                                    }
+
+                                    versionId = Guid.Parse(reader.GetString("VersionId"));
+                                    authorId = Guid.Parse(reader.GetString("AuthorId"));
+                                    authorUsername = reader.GetString("AuthorUsername");
+                                }
+                            }
+
+                            if (editorId == authorId)
+                            {
+                                transaction.Rollback();
+                                return StatusCode(HttpStatusCode.Forbidden);
+                            }
+
+                            string insertReviewQuery = @"
+                                INSERT INTO EDITORIAL_REVIEW
+                                    (version_id, editor_id, decision, feedback)
+                                VALUES
+                                    (
+                                        UUID_TO_BIN(@VersionId, 1),
+                                        UUID_TO_BIN(@EditorId, 1),
+                                        @Decision,
+                                        @Feedback
+                                    );";
+
+                            using (MySqlCommand command = new MySqlCommand(
+                                insertReviewQuery, connection, transaction))
+                            {
+                                command.Parameters.Add(
+                                    "@VersionId",
+                                    MySqlDbType.VarChar,
+                                    36).Value = versionId.ToString();
+
+                                command.Parameters.Add(
+                                    "@EditorId",
+                                    MySqlDbType.VarChar,
+                                    36).Value = editorId.ToString();
+
+                                command.Parameters.Add(
+                                    "@Decision",
+                                    MySqlDbType.VarChar,
+                                    50).Value = decision;
+
+                                command.Parameters.Add(
+                                    "@Feedback",
+                                    MySqlDbType.Text).Value = feedback;
+
+                                command.ExecuteNonQuery();
+                            }
+
+                            string updateStatusQuery = @"
+                                UPDATE ARTICLE_VERSION
+                                SET status_id = (
+                                    SELECT status_id
+                                    FROM STATUS
+                                    WHERE status_name = @Decision
+                                )
+                                WHERE version_id = UUID_TO_BIN(@VersionId, 1)
+                                  AND status_id = (
+                                      SELECT status_id
+                                      FROM STATUS
+                                      WHERE status_name = @PendingStatus
+                                  );";
+
+                            using (MySqlCommand command = new MySqlCommand(
+                                updateStatusQuery, connection, transaction))
+                            {
+                                command.Parameters.Add(
+                                    "@Decision",
+                                    MySqlDbType.VarChar,
+                                    50).Value = decision;
+
+                                command.Parameters.Add(
+                                    "@VersionId",
+                                    MySqlDbType.VarChar,
+                                    36).Value = versionId.ToString();
+
+                                command.Parameters.Add(
+                                    "@PendingStatus",
+                                    MySqlDbType.VarChar,
+                                    50).Value = "Pending Editor Review";
+
+                                if (command.ExecuteNonQuery() != 1)
+                                {
+                                    throw new InvalidOperationException(
+                                        "The pending article status was not updated.");
+                                }
+                            }
+
+                            if (decision == "Published")
+                            {
+                                string publishQuery = @"
+                                UPDATE ARTICLE
+                                SET current_published_version_id =
+                                    UUID_TO_BIN(@VersionId, 1)
+                                WHERE article_id = UUID_TO_BIN(@ArticleId, 1);";
+
+                                using (MySqlCommand command = new MySqlCommand(
+                                    publishQuery, connection, transaction))
+                                {
+                                    command.Parameters.Add(
+                                        "@VersionId",
+                                        MySqlDbType.VarChar,
+                                        36).Value = versionId.ToString();
+
+                                    command.Parameters.Add(
+                                        "@ArticleId",
+                                        MySqlDbType.VarChar,
+                                        36).Value = articleId.ToString();
+
+                                    if (command.ExecuteNonQuery() != 1)
+                                    {
+                                        throw new InvalidOperationException(
+                                            "The article's published version was not set.");
+                                    }
+                                }
+                            }
+
+                            transaction.Commit();
+
+                            if (decision == "Published")
+                            {
+                                ApiCache.Remove(ApiCache.PublishedArticlesListKey);
+                                ApiCache.Remove(ApiCache.PublishedArticleKey(articleId));
+                                ApiCache.Remove(
+                                    ApiCache.PublishedArticlesByAuthorKey(authorUsername));
+                            }
+                        }
+                        catch
+                        {
+                            transaction.Rollback();
+                            throw;
+                        }
+                    }
+                }
+
+                return Ok(new
+                {
+                    articleId = articleId,
+                    decision = decision,
+                    feedback = feedback
+                });
+            }
+            catch (MySqlException exception)
+            {
+                System.Diagnostics.Debug.WriteLine(exception);
+                return InternalServerError();
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Debug.WriteLine(exception);
                 return InternalServerError();
             }
         }

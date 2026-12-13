@@ -293,7 +293,8 @@ public static class SelectDemo
             .SelectDistinct(version => version.StatusId);
         
         List<int> statusIds = db.Column<int>(query);
-        db.Select<Category>(Sql.In<Category>(statusIds));
+        db.Select<ArticleStatus>(status =>
+            Sql.In(status.StatusId, statusIds.ToArray()));
         Console.WriteLine($"Distinct status IDs: {string.Join(", ", statusIds)}");
     }
 
@@ -340,3 +341,32 @@ public static class SelectDemo
         return value.Trim();
     }
 }
+
+
+//public sealed class CategoryProductStats
+//{
+//    public int CategoryId { get; set; }
+//    public long ProductCount { get; set; }
+//    public decimal HighestPrice { get; set; }
+//}
+
+//public static Dictionary<int, (long ProductCount, decimal HighestPrice)>
+//    GetProductStatsByCategory(IDbConnection db)
+//    {
+//        SqlExpression<Product> query = db
+//            .From<Product>()
+//            .Select(p => new
+//            {
+//                p.CategoryId,
+//                ProductCount = Sql.Count("*"),
+//                HighestPrice = Sql.Max(p.Price)
+//            })
+//            .GroupBy(p => p.CategoryId);
+
+//        List<CategoryProductStats> rows =
+//            db.Select<CategoryProductStats>(query);
+
+//        return rows.ToDictionary(
+//            row => row.CategoryId,
+//            row => (row.ProductCount, row.HighestPrice));
+//    }

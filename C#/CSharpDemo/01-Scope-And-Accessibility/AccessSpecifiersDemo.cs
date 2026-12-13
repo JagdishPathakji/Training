@@ -1,6 +1,7 @@
 using CSharpDemo;
 namespace CSharpDemo.ScopeAndAccessibility;
 
+/// dynamic vs object usecases
 /// <summary>Represents the AccessSpecifiersDemo type.</summary>
 public class AccessSpecifiersDemo
 {

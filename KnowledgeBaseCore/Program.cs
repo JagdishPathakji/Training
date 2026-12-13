@@ -386,13 +386,16 @@ builder.Services.AddScoped<LoginService>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 
 builder.Services.AddSingleton<SingletonProbe>();
+// race condition within request, but not across requests
 builder.Services.AddScoped<ScopedProbe>();
+// no race conditions
 builder.Services.AddTransient<TransientProbe>();
 
 // For Minimal APIs
 /*
 This registers Minimal API validation support for the application. It enables ASP.NET Core to check supported validation attributes on Minimal API parameters and request models before the handler runs. 
 */
+
 builder.Services.AddValidation();
 
 WebApplication app = builder.Build();
@@ -416,14 +419,16 @@ app.UseHttpsRedirection();
 app.UseMiddleware<RequestFlowMiddleware>();
 /*
 UseRouting() selects the controller action, making its [EnableRateLimiting] policy available.
+// middlewares during post processing
 */
+
+app.UseStaticFiles();
 app.UseRouting();
 app.UseCors("FrontendPolicy");
-app.UseStaticFiles();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
-app.MapControllers();
+app.MapControllers(); // endpoints 
 
 // Minimal API demo
 RouteGroupBuilder minimalUsers = app.MapGroup("/api/demo/minimal/users");
@@ -533,4 +538,6 @@ app.MapControllerRoute(
     name: "conventionalDemo",
     pattern: "conventional-demo/{action=Index}",
     defaults: new { controller = "ConventionalRoutingDemo" });
+
+// additional
 app.Run();

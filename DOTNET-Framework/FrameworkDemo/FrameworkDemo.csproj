@@ -254,6 +254,7 @@
     <Compile Include="Controllers\DatabaseTestController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\PasswordMigrationController.cs" />
+    <Compile Include="Controllers\RoleRequestsController.cs" />
     <Compile Include="Controllers\TestGlobalExceptionController.cs" />
     <Compile Include="Controllers\ValuesController.cs" />
     <Compile Include="Database\DatabaseConnection.cs" />
@@ -273,6 +274,7 @@
     <Compile Include="Models\CreateArticleRequest.cs" />
     <Compile Include="Models\LoginRequest.cs" />
     <Compile Include="Models\RegisterRequest.cs" />
+    <Compile Include="Models\RoleRequestSubmission.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="StartUp.cs" />
     <None Include="readme\02-uptostartup.md" />

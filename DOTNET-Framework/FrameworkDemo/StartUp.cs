@@ -17,6 +17,7 @@ namespace FrameworkDemo
             string issuer =
                 ConfigurationManager.AppSettings["JwtIssuer"];
 
+            // need for audience
             string audience =
                 ConfigurationManager.AppSettings["JwtAudience"];
 

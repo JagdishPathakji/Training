@@ -39,6 +39,7 @@ namespace FrameworkDemo.Caching
             CacheItemPolicy policy = new CacheItemPolicy();
 
             // add expiration time
+            // Gets the current Coordinated Universal Time (UTC)
             policy.AbsoluteExpiration = DateTimeOffset.UtcNow.Add(expiration);
 
             Cache.Set(key, value, policy);

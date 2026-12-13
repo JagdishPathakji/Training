@@ -20,34 +20,37 @@ namespace FrameworkDemo.Controllers
     public class AuthController : ApiController
     {
         /// <summary>
-        /// Registers a new author account with BCrypt password hashing.
+        /// Registers a new account with the requested Reader or Author role.
         /// </summary>
         /// <remarks>
         /// ### Workflow Details:
         /// * **Authentication:** None (Public Endpoint).
         /// * **Password Security:** Passwords are limited to 72 UTF-8 bytes and hashed using BCrypt.
         /// * **Duplicate Checking:** Verifies username and email uniqueness before inserting.
-        /// * **Role Assignment:** Automatically assigns the 'Author' role within a MySQL transaction.
-        /// * **Cache Invalidation:** Evicts `authors:list` from the in-memory cache.
+        /// * **Role Assignment:** Accepts Reader or Author during public registration.
+        /// * **Restricted Roles:** Editor, Admin, and SuperAdmin must be assigned by an authorized administrator.
+        /// * **Cache Invalidation:** Clears the authors list cache when the new account receives the Author role.
         /// </remarks>
-        /// <param name="request">Registration credentials including username, email, and password.</param>
-        /// <returns>Confirmation details including the new user ID and assigned roles.</returns>
+        /// <param name="request">
+        /// Registration details: username, email, password, and requested Reader or Author role.
+        /// </param>
+        /// <returns>Confirmation details including the new user ID and assigned role.</returns>
         [HttpPost]
         [Route("register")]
         [ResponseType(typeof(RegisterResponse))]
         [SwaggerResponse(
-            HttpStatusCode.Created,
-            "Registration successful. Account created with Author role.",
-            typeof(RegisterResponse))]
-        [SwaggerResponse(
-            HttpStatusCode.BadRequest,
-            "Validation failed, request body missing, or password exceeds 72 UTF-8 bytes.")]
-        [SwaggerResponse(
-            HttpStatusCode.Conflict,
-            "The requested username or email address is already registered.")]
-        [SwaggerResponse(
-            HttpStatusCode.InternalServerError,
-            "An unexpected database or server error occurred.")]
+        HttpStatusCode.Created,
+        "Registration successful. Account created with the requested Reader or Author role.",
+        typeof(RegisterResponse))]
+            [SwaggerResponse(
+        HttpStatusCode.BadRequest,
+        "Validation failed, request body is missing, password exceeds 72 UTF-8 bytes, or requested role is not Reader or Author.")]
+            [SwaggerResponse(
+        HttpStatusCode.Conflict,
+        "The requested username or email address is already registered.")]
+            [SwaggerResponse(
+        HttpStatusCode.InternalServerError,
+        "An unexpected database or server error occurred.")]
         public IHttpActionResult Register([FromBody] RegisterRequest request)
         {
             if (request == null)
@@ -58,6 +61,33 @@ namespace FrameworkDemo.Controllers
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
+            }
+
+            if (String.IsNullOrWhiteSpace(request.RequestedRole))
+            {
+                return BadRequest("Choose Reader or Author.");
+            }
+
+            string requestedRole = request.RequestedRole.Trim();
+
+            if (String.Equals(
+                    requestedRole,
+                    "Reader",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                requestedRole = "Reader";
+            }
+            else if (String.Equals(
+                         requestedRole,
+                         "Author",
+                         StringComparison.OrdinalIgnoreCase))
+            {
+                requestedRole = "Author";
+            }
+            else
+            {
+                return BadRequest(
+                    "Public registration allows only Reader or Author.");
             }
 
             if (Encoding.UTF8.GetByteCount(request.Password) > 72)
@@ -162,8 +192,8 @@ namespace FrameworkDemo.Controllers
                     {
                         try
                         {
-                            // Retrieve the Author role ID.
-                            int authorRoleId;
+                            // Retrieve the requested role ID.
+                            int requestedRoleId;
 
                             string roleQuery = @"
                                 SELECT role_id
@@ -179,7 +209,7 @@ namespace FrameworkDemo.Controllers
                                 command.Parameters.Add(
                                     "@RoleName",
                                     MySqlDbType.VarChar,
-                                    50).Value = "Author";
+                                    50).Value = requestedRole;
 
                                 object roleResult =
                                     command.ExecuteScalar();
@@ -188,10 +218,10 @@ namespace FrameworkDemo.Controllers
                                     roleResult == DBNull.Value)
                                 {
                                     throw new InvalidOperationException(
-                                        "The Author role is missing.");
+                                        "The requested role is missing.");
                                 }
 
-                                authorRoleId =
+                                requestedRoleId =
                                     Convert.ToInt32(roleResult);
                             }
 
@@ -265,7 +295,7 @@ namespace FrameworkDemo.Controllers
                                 command.Parameters.Add(
                                     "@RoleId",
                                     MySqlDbType.Int32).Value =
-                                        authorRoleId;
+                                          requestedRoleId;
 
                                 command.ExecuteNonQuery();
                             }
@@ -281,7 +311,10 @@ namespace FrameworkDemo.Controllers
                     }
                 }
 
-                ApiCache.Remove(ApiCache.AuthorsListKey);
+                if (requestedRole == "Author")
+                {
+                    ApiCache.Remove(ApiCache.AuthorsListKey);
+                }
 
                 return Content(
                     HttpStatusCode.Created,
@@ -291,7 +324,7 @@ namespace FrameworkDemo.Controllers
                         userId = userId,
                         username = request.Username,
                         email = request.Email,
-                        roles = new[] { "Author" }
+                        roles = new[] { requestedRole }
                     });
             }
             catch (MySqlException exception)

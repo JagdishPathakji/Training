@@ -1,5 +1,7 @@
 using ServiceStack.OrmLite;
 
+// object property, console
+// when to use orm vs mysqlconnection, resultset, datareader
 namespace CSharpDemo.OrmLiteDemo;
 
 /// <summary>Demonstrates aggregate queries over article content blocks.</summary>
@@ -16,6 +18,7 @@ public static class AggregateDemo
             .Select(block => Sql.Count("*"));
         long blockCount = db.Scalar<long>(countQuery);
         Console.WriteLine($"Number of content blocks: {blockCount}");
+
 
         var sumQuery = db
             .From<ContentBlock>()

@@ -11,6 +11,7 @@ namespace FrameworkDemo.Models
     /// </summary>
     public class RegisterRequest
     {
+
         /// <summary>
         /// Unique username for the new account (3 to 100 characters).
         /// </summary>
@@ -36,11 +37,24 @@ namespace FrameworkDemo.Models
         [StringLength(128, MinimumLength = 8, ErrorMessage = "Password must be at least 8 characters.")]
         public string Password { get; set; }
 
+        /// <summary>
+        /// Role requested for the new account.
+        /// The only roles available during public registration are Reader and Author.
+        /// </summary>
+        /// <remarks>
+        /// Editor, Admin, and SuperAdmin roles must be assigned by an authorized administrator.
+        /// </remarks>
+        /// <example>Reader</example>
+        [Required(ErrorMessage = "Choose Reader or Author.")]
+        [StringLength(50)]
+        public string RequestedRole { get; set; }
+
         public RegisterRequest()
         {
             Username = string.Empty;
             Email = string.Empty;
             Password = string.Empty;
+            RequestedRole = string.Empty;
         }
     }
 
@@ -74,9 +88,10 @@ namespace FrameworkDemo.Models
         public string Email { get; set; }
 
         /// <summary>
-        /// List of assigned roles for the newly created user (default: ['Author']).
+        /// Roles assigned to the new account.
+        /// Public registration permits Reader or Author.
         /// </summary>
-        /// <example>["Author"]</example>
+        /// <example>["Reader"]</example>
         public string[] Roles { get; set; }
     }
 }
