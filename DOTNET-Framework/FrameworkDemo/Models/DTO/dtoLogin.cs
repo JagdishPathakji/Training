@@ -1,15 +1,15 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.ComponentModel.DataAnnotations;
 
-namespace FrameworkDemo.Models
+namespace FrameworkDemo.Models.DTO
 {
     /// <summary>
     /// Payload required to authenticate and obtain a JWT bearer token.
     /// </summary>
-    public class LoginRequest
+    public class dtoLoginRequest
     {
         /// <summary>
         /// The registered username or email address.
@@ -27,7 +27,7 @@ namespace FrameworkDemo.Models
         [StringLength(128, MinimumLength = 8)]
         public string Password { get; set; }
 
-        public LoginRequest()
+        public dtoLoginRequest()
         {
             Identifier = string.Empty;
             Password = string.Empty;
@@ -37,7 +37,7 @@ namespace FrameworkDemo.Models
     /// <summary>
     /// Response returned upon successful authentication containing the JWT bearer token.
     /// </summary>
-    public class LoginResponse
+    public class dtoLoginResponse
     {
         /// <summary>
         /// Success status message.

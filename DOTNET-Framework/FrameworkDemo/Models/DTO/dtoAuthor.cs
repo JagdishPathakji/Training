@@ -1,15 +1,15 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.ComponentModel.DataAnnotations;
 
-namespace FrameworkDemo.Models
+namespace FrameworkDemo.Models.DTO
 {
     /// <summary>
     /// Represents a registered author in the knowledge base system.
     /// </summary>
-    public class Author
+    public class dtoAuthor
     {
         /// <summary>
         /// The unique 128-bit identifier of the author.
@@ -41,7 +41,7 @@ namespace FrameworkDemo.Models
         [Required]
         public DateTime CreatedAt { get; set; }
 
-        public Author()
+        public dtoAuthor()
         {
             Username = string.Empty;
             Email = string.Empty;

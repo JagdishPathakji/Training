@@ -1,39 +1,27 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.ComponentModel.DataAnnotations;
 
-namespace FrameworkDemo.Models
+namespace FrameworkDemo.Models.DTO
 {
     /// <summary>
-    /// V2 nested representation of an article written by a specific author.
+    /// V1 representation of an article written by a specific author.
     /// </summary>
-    public class ArticleAuthorV2Response
+    public class dtoArticleAuthorV1Response
     {
         /// <summary>
         /// The unique 128-bit identifier of the article.
         /// </summary>
         /// <example>3fa85f64-5717-4562-b3fc-2c963f66afa6</example>
         [Required]
-        public Guid Id { get; set; }
+        public Guid ArticleId { get; set; }
 
-        /// <summary>
-        /// Nested details container for the article.
-        /// </summary>
-        [Required]
-        public ArticleDetailsV2 Article { get; set; }
-    }
-
-    /// <summary>
-    /// Nested article metadata container for V2 responses.
-    /// </summary>
-    public class ArticleDetailsV2
-    {
         /// <summary>
         /// The title of the article.
         /// </summary>
-        /// <example>Advanced OWIN Middleware in .NET Framework</example>
+        /// <example>Introduction to .NET Framework 4.8</example>
         [Required]
         public string Title { get; set; }
 

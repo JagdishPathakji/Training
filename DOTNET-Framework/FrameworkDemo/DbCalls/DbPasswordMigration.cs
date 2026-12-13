@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using MySql.Data.MySqlClient;
 
-namespace FrameworkDemo.Database
+namespace FrameworkDemo.DbCalls
 {
-    public class PasswordMigration
+    public class DbPasswordMigration
     {
         private sealed class UserPassword
         {
@@ -20,7 +20,7 @@ namespace FrameworkDemo.Database
                 new List<UserPassword>();
 
             using (MySqlConnection connection =
-                   DatabaseConnection.Create())
+                   DbConnection.Create())
             {
                 connection.Open();
 

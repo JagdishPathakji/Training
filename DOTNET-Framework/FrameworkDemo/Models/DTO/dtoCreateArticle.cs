@@ -1,15 +1,15 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.ComponentModel.DataAnnotations;
 
-namespace FrameworkDemo.Models
+namespace FrameworkDemo.Models.DTO
 {
     /// <summary>
     /// Payload required to create a new draft article with content blocks.
     /// </summary>
-    public class CreateArticleRequest
+    public class dtoCreateArticleRequest
     {
         /// <summary>
         /// The headline title for the article.
@@ -23,13 +23,13 @@ namespace FrameworkDemo.Models
         /// Ordered sequence of content blocks that make up the article body. Must contain at least one block.
         /// </summary>
         [Required(ErrorMessage = "At least one block is required.")]
-        public List<CreateArticleBlockRequest> Blocks { get; set; }
+        public List<dtoCreateArticleBlockRequest> Blocks { get; set; }
     }
 
     /// <summary>
     /// Represents an individual content section within an article.
     /// </summary>
-    public class CreateArticleBlockRequest
+    public class dtoCreateArticleBlockRequest
     {
         /// <summary>
         /// The type of block. Allowed values: 'Text', 'Code', or 'Image'.
@@ -50,7 +50,7 @@ namespace FrameworkDemo.Models
     /// <summary>
     /// Represents the response returned after successfully creating a draft article.
     /// </summary>
-    public class CreateArticleResponse
+    public class dtoCreateArticleResponse
     {
         /// <summary>
         /// The newly generated unique ID for the article.

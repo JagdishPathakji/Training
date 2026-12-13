@@ -5,9 +5,9 @@ using System.Web;
 using System.Configuration;
 using MySql.Data.MySqlClient;
 
-namespace FrameworkDemo.Database
+namespace FrameworkDemo.DbCalls
 {
-    public class DatabaseConnection
+    public class DbConnection
     {
         public static MySqlConnection Create()
         {

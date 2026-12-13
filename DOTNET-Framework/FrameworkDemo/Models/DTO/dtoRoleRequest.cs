@@ -1,12 +1,12 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 
-namespace FrameworkDemo.Models
+namespace FrameworkDemo.Models.DTO
 {
     /// <summary>
     /// Information an authenticated user provides when requesting a role.
     /// </summary>
-    public class RoleRequestSubmission
+    public class dtoRoleRequestSubmission
     {
         /// <summary>
         /// Role requested: Author, Editor, or Admin.
@@ -28,7 +28,7 @@ namespace FrameworkDemo.Models
     /// <summary>
     /// Confirmation returned after a role request is submitted.
     /// </summary>
-    public class RoleRequestCreatedResponse
+    public class dtoRoleRequestCreatedResponse
     {
         /// <summary>
         /// ID of the submitted request.
@@ -50,7 +50,7 @@ namespace FrameworkDemo.Models
     /// <summary>
     /// A pending role request returned to an authorized reviewer.
     /// </summary>
-    public class PendingRoleRequestResponse
+    public class dtoPendingRoleRequestResponse
     {
         /// <summary>
         /// Unique ID of the role request.
@@ -86,7 +86,7 @@ namespace FrameworkDemo.Models
     /// <summary>
     /// Decision an authorized reviewer makes on a role request.
     /// </summary>
-    public class RoleRequestDecisionRequest
+    public class dtoRoleRequestDecisionRequest
     {
         /// <summary>
         /// Decision must be Approved or Rejected.
@@ -102,5 +102,14 @@ namespace FrameworkDemo.Models
         /// <example>Approved after confirming the employee's editor responsibilities.</example>
         [StringLength(1000)]
         public string ReviewNote { get; set; }
+    }
+
+    /// <summary>Result of an approved or rejected role request.</summary>
+    public class dtoRoleRequestDecisionResponse
+    {
+        /// <summary>Identifier of the reviewed request.</summary>
+        public Guid RequestId { get; set; }
+        /// <summary>The saved decision.</summary>
+        public string Decision { get; set; }
     }
 }

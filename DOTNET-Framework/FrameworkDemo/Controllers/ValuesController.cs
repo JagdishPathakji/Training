@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
+using FrameworkDemo.Helpers;
 
 namespace FrameworkDemo.Controllers
 {
@@ -11,30 +12,33 @@ namespace FrameworkDemo.Controllers
     {
         // GET api/values
         [Authorize]
-        public IEnumerable<string> Get()
+        public Response<IEnumerable<string>> Get()
         {
-            return new string[] { "value1", "value2" };
+            return Response<IEnumerable<string>>.Success(new string[] { "value1", "value2" });
         }
 
         // GET api/values/5
-        public string Get(int id)
+        public Response<string> Get(int id)
         {
-            return "value";
+            return Response<string>.Success("value");
         }
 
         // POST api/values
-        public void Post([FromBody] string value)
+        public Response<object> Post([FromBody] string value)
         {
+            return Response<object>.Success(null);
         }
 
         // PUT api/values/5
-        public void Put(int id, [FromBody] string value)
+        public Response<object> Put(int id, [FromBody] string value)
         {
+            return Response<object>.Success(null);
         }
 
         // DELETE api/values/5
-        public void Delete(int id)
+        public Response<object> Delete(int id)
         {
+            return Response<object>.Success(null);
         }
     }
 }

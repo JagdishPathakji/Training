@@ -1,4 +1,4 @@
-namespace FrameworkDemo.Areas.HelpPage.ModelDescriptions
+﻿namespace FrameworkDemo.Areas.HelpPage.ModelDescriptions
 {
     public class CollectionModelDescription : ModelDescription
     {

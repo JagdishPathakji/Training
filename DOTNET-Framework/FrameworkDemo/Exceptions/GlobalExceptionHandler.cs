@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Web;
 using System.Web.Http.ExceptionHandling;
 using System.Web.Http.Results;
+using FrameworkDemo.Helpers;
 
 namespace FrameworkDemo.Exceptions
 {
@@ -17,10 +18,9 @@ namespace FrameworkDemo.Exceptions
             // Set status 500 and provide a safe error message.
             HttpResponseMessage response = context.Request.CreateResponse(
                 System.Net.HttpStatusCode.InternalServerError,
-                new
-                {
-                    message = "An unexpected error occurred."
-                }
+                Response<object>.Error(
+                    "An unexpected error occurred.",
+                    System.Net.HttpStatusCode.InternalServerError)
             );
 
             // Assigning it tells Web API what result to return.

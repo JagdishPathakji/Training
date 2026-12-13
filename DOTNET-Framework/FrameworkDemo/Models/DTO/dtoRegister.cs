@@ -1,15 +1,15 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.ComponentModel.DataAnnotations;
 
-namespace FrameworkDemo.Models
+namespace FrameworkDemo.Models.DTO
 {
     /// <summary>
     /// Payload required to register a new user in the system.
     /// </summary>
-    public class RegisterRequest
+    public class dtoRegisterRequest
     {
 
         /// <summary>
@@ -49,7 +49,7 @@ namespace FrameworkDemo.Models
         [StringLength(50)]
         public string RequestedRole { get; set; }
 
-        public RegisterRequest()
+        public dtoRegisterRequest()
         {
             Username = string.Empty;
             Email = string.Empty;
@@ -61,7 +61,7 @@ namespace FrameworkDemo.Models
     /// <summary>
     /// Response returned upon successful user registration.
     /// </summary>
-    public class RegisterResponse
+    public class dtoRegisterResponse
     {
         /// <summary>
         /// Success status message.

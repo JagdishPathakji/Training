@@ -4,12 +4,12 @@ using System.Linq;
 using System.Web;
 using System.ComponentModel.DataAnnotations;
 
-namespace FrameworkDemo.Models
+namespace FrameworkDemo.Models.DTO
 {
     /// <summary>
     /// Represents a published article retrieved from the knowledge base.
     /// </summary>
-    public class Article
+    public class dtoArticle
     {
         /// <summary>
         /// The unique 128-bit identifier of the article.
@@ -41,7 +41,7 @@ namespace FrameworkDemo.Models
         [Required]
         public DateTime CreatedAt { get; set; }
         
-        public Article()
+        public dtoArticle()
         {
             Title = string.Empty;
         }
@@ -50,7 +50,7 @@ namespace FrameworkDemo.Models
     /// <summary>
     /// Represents an article waiting for an editor's review.
     /// </summary>
-    public class PendingReviewArticleResponse
+    public class dtoPendingReviewArticleResponse
     {
         /// <summary>
         /// Unique ID of the article.
@@ -86,7 +86,7 @@ namespace FrameworkDemo.Models
     /// <summary>
     /// Article details and content returned to an Editor for review.
     /// </summary>
-    public class ArticleReviewDetailsResponse
+    public class dtoArticleReviewDetailsResponse
     {
         /// <summary>
         /// Unique ID of the article.
@@ -121,18 +121,18 @@ namespace FrameworkDemo.Models
         /// <summary>
         /// Ordered content blocks that make up the article body.
         /// </summary>
-        public List<ArticleReviewContentBlockResponse> Blocks { get; set; }
+        public List<dtoArticleReviewContentBlockResponse> Blocks { get; set; }
 
-        public ArticleReviewDetailsResponse()
+        public dtoArticleReviewDetailsResponse()
         {
-            Blocks = new List<ArticleReviewContentBlockResponse>();
+            Blocks = new List<dtoArticleReviewContentBlockResponse>();
         }
     }
 
     /// <summary>
     /// One ordered content block in an article being reviewed.
     /// </summary>
-    public class ArticleReviewContentBlockResponse
+    public class dtoArticleReviewContentBlockResponse
     {
         /// <summary>
         /// Content type, such as Text, Code, or Image.
@@ -156,7 +156,7 @@ namespace FrameworkDemo.Models
     /// <summary>
     /// Decision and feedback an Editor submits for an article awaiting review.
     /// </summary>
-    public class ArticleReviewDecisionRequest
+    public class dtoArticleReviewDecisionRequest
     {
         /// <summary>
         /// The Editor's decision: Published, Rejected, or Needs Improvement.
@@ -172,6 +172,19 @@ namespace FrameworkDemo.Models
         /// <example>Clear and helpful article. Approved for readers.</example>
         [Required(ErrorMessage = "Review feedback is required.")]
         [StringLength(1000)]
+        public string Feedback { get; set; }
+    }
+
+    /// <summary>Result of an Editor's decision for a specific article version.</summary>
+    public class dtoArticleReviewDecisionResponse
+    {
+        /// <summary>Stable identifier shared by all versions of this article.</summary>
+        public Guid ArticleId { get; set; }
+        /// <summary>Identifier of the reviewed version.</summary>
+        public Guid VersionId { get; set; }
+        /// <summary>The saved decision.</summary>
+        public string Decision { get; set; }
+        /// <summary>Feedback saved with the decision.</summary>
         public string Feedback { get; set; }
     }
 }

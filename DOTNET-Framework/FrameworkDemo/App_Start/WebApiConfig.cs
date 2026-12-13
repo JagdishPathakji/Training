@@ -42,7 +42,6 @@ namespace FrameworkDemo
                 new GlobalExceptionHandler()
             );
 
-
             // Web API routes
             config.MapHttpAttributeRoutes();
 
