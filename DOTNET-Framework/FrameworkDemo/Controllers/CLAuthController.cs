@@ -49,12 +49,6 @@ namespace FrameworkDemo.Controllers
         "An unexpected database or server error occurred.")]
         public IHttpActionResult Register([FromBody] dtoRegisterRequest request)
         {
-            if (request == null)
-                return Content(HttpStatusCode.BadRequest,
-                    Response<object>.Error("Request body is required.", HttpStatusCode.BadRequest));
-            if (!ModelState.IsValid)
-                return Content(HttpStatusCode.BadRequest,
-                    Response<object>.Error("Request validation failed.", HttpStatusCode.BadRequest));
             try
             {
                 FrameworkDemo.Helpers.Response<dtoRegisterResponse> result = BLAuth.Register(request);
@@ -101,12 +95,6 @@ namespace FrameworkDemo.Controllers
             "An unexpected error occurred during database lookup or token generation.")]
         public IHttpActionResult Login([FromBody] dtoLoginRequest request)
         {
-            if (request == null)
-                return Content(HttpStatusCode.BadRequest,
-                    Response<object>.Error("Request body is required.", HttpStatusCode.BadRequest));
-            if (!ModelState.IsValid)
-                return Content(HttpStatusCode.BadRequest,
-                    Response<object>.Error("Request validation failed.", HttpStatusCode.BadRequest));
             try
             {
                 FrameworkDemo.Helpers.Response<dtoLoginResponse> result = BLAuth.Login(request);

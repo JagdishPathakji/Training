@@ -43,12 +43,6 @@ namespace FrameworkDemo.Controllers
             "An unexpected database or server error occurred.")]
         public IHttpActionResult Submit([FromBody] dtoRoleRequestSubmission request)
         {
-            if (request == null)
-                return Content(HttpStatusCode.BadRequest,
-                    Response<object>.Error("Request body is required.", HttpStatusCode.BadRequest));
-            if (!ModelState.IsValid)
-                return Content(HttpStatusCode.BadRequest,
-                    Response<object>.Error("Request validation failed.", HttpStatusCode.BadRequest));
             try
             {
                 FrameworkDemo.Helpers.Response<dtoRoleRequestCreatedResponse> result =
@@ -132,12 +126,6 @@ namespace FrameworkDemo.Controllers
             "An unexpected database or server error occurred.")]
         public IHttpActionResult Decide(Guid requestId, [FromBody] dtoRoleRequestDecisionRequest request)
         {
-            if (request == null)
-                return Content(HttpStatusCode.BadRequest,
-                    Response<object>.Error("Request body is required.", HttpStatusCode.BadRequest));
-            if (!ModelState.IsValid)
-                return Content(HttpStatusCode.BadRequest,
-                    Response<object>.Error("Request validation failed.", HttpStatusCode.BadRequest));
             try
             {
                 FrameworkDemo.Helpers.Response<dtoRoleRequestDecisionResponse> result =

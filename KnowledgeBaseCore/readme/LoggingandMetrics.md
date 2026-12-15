@@ -493,5 +493,3 @@ Trace: This request spent most of its time waiting on the database.
        ↓
 Logs: The database call timed out and retried.
 ```
-
-

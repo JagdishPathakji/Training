@@ -279,6 +279,9 @@
     <Compile Include="Models\POCO\ArticleVersion.cs" />
     <Compile Include="Models\POCO\ContentBlock.cs" />
     <Compile Include="Models\POCO\ArticleReviewOutcome.cs" />
+    <Compile Include="Models\POCO\ArticleReviewCommand.cs" />
+    <Compile Include="Models\POCO\ArticleAction.cs" />
+    <Compile Include="Models\POCO\RoleRequestDecision.cs" />
     <Compile Include="Models\POCO\RoleRequestDecisionOutcome.cs" />
     <Compile Include="Models\POCO\RoleRequest.cs" />
     <Compile Include="Models\POCO\UserAccount.cs" />

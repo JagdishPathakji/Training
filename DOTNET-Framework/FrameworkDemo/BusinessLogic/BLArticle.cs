@@ -6,6 +6,7 @@ using FrameworkDemo.Models.POCO;
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.ComponentModel.DataAnnotations;
 
 namespace FrameworkDemo.BusinessLogic
 {
@@ -26,25 +27,95 @@ namespace FrameworkDemo.BusinessLogic
             return DbArticle.GetPublishedArticlesByUsername(username);
         }
 
-        public static bool DeleteArticle(Guid articleId, string username)
+        public static Response<bool> DeleteArticle(Guid articleId, string username)
         {
-            if (String.IsNullOrWhiteSpace(username))
-                throw new UnauthorizedAccessException("Authenticated username is missing.");
-            bool deleted = DbArticle.DeleteOwnedArticle(articleId, username);
-            if (deleted)
-            {
-                ApiCache.Remove(ApiCache.PublishedArticlesListKey);
-                ApiCache.Remove(ApiCache.PublishedArticleKey(articleId));
-                ApiCache.Remove(ApiCache.PublishedArticlesByAuthorKey(username));
-            }
-            return deleted;
+            Response<bool> dtoValidation = ValidateDeleteBeforePresave(articleId, username);
+            if (dtoValidation.IsError) return dtoValidation;
+            ArticleAction poco = PresaveDelete(articleId, username);
+            Response<bool> pocoValidation = ValidateDeleteBeforeSave(poco);
+            if (pocoValidation.IsError) return pocoValidation;
+            bool deleted = Delete(poco);
+            AfterDelete(deleted, poco);
+            return deleted ? Response<bool>.Success(true) :
+                Response<bool>.Error("The article was not found for the authenticated author.", HttpStatusCode.NotFound);
         }
 
-        public static bool SubmitForReview(Guid articleId, Guid? versionId, string username)
+        public static Response<bool> ValidateDeleteBeforePresave(Guid articleId, string username)
         {
-            if (String.IsNullOrWhiteSpace(username))
-                throw new UnauthorizedAccessException("Authenticated username is missing.");
-            return DbArticle.SubmitForReview(articleId, versionId, username) == 1;
+            if (articleId == Guid.Empty)
+                return Response<bool>.Error("Article ID is required.", HttpStatusCode.BadRequest);
+            return ValidateAuthorIdentity(username);
+        }
+
+        public static ArticleAction PresaveDelete(Guid articleId, string username)
+        {
+            return new ArticleAction { ArticleId = articleId, Username = username };
+        }
+
+        public static Response<bool> ValidateDeleteBeforeSave(ArticleAction request)
+        {
+            return request == null || request.ArticleId == Guid.Empty || String.IsNullOrWhiteSpace(request.Username)
+                ? Response<bool>.Error("Article deletion data is invalid.", HttpStatusCode.BadRequest)
+                : Response<bool>.Success(true);
+        }
+
+        public static bool Delete(ArticleAction request)
+        {
+            return DbArticle.DeleteOwnedArticle(request.ArticleId, request.Username);
+        }
+
+        public static void AfterDelete(bool deleted, ArticleAction request)
+        {
+            if (!deleted) return;
+            ApiCache.Remove(ApiCache.PublishedArticlesListKey);
+            ApiCache.Remove(ApiCache.PublishedArticleKey(request.ArticleId));
+            ApiCache.Remove(ApiCache.PublishedArticlesByAuthorKey(request.Username));
+        }
+
+        public static Response<bool> SubmitForReview(Guid articleId, Guid? versionId, string username)
+        {
+            Response<bool> dtoValidation = ValidateSubmitBeforePresave(articleId, versionId, username);
+            if (dtoValidation.IsError) return dtoValidation;
+            ArticleAction poco = PresaveSubmitForReview(articleId, versionId, username);
+            Response<bool> pocoValidation = ValidateSubmitBeforeSave(poco);
+            if (pocoValidation.IsError) return pocoValidation;
+            bool saved = SaveSubmitForReview(poco);
+            AfterSubmitForReviewSave(saved, poco);
+            return saved
+                ? Response<bool>.Success(true)
+                : Response<bool>.Error("The article may not belong to you or may no longer be a Draft.", HttpStatusCode.Conflict);
+        }
+
+        public static Response<bool> ValidateSubmitBeforePresave(Guid articleId, Guid? versionId, string username)
+        {
+            if (articleId == Guid.Empty)
+                return Response<bool>.Error("Article ID is required.", HttpStatusCode.BadRequest);
+            return ValidateAuthorIdentity(username);
+        }
+
+        public static ArticleAction PresaveSubmitForReview(Guid articleId, Guid? versionId, string username)
+        {
+            return new ArticleAction { ArticleId = articleId, VersionId = versionId, Username = username };
+        }
+
+        public static Response<bool> ValidateSubmitBeforeSave(ArticleAction request)
+        {
+            return request == null || request.ArticleId == Guid.Empty || String.IsNullOrWhiteSpace(request.Username)
+                ? Response<bool>.Error("Review submission data is invalid.", HttpStatusCode.BadRequest)
+                : Response<bool>.Success(true);
+        }
+
+        public static bool SaveSubmitForReview(ArticleAction request)
+        {
+            return DbArticle.SubmitForReview(request.ArticleId, request.VersionId, request.Username) == 1;
+        }
+
+        public static void AfterSubmitForReviewSave(bool saved, ArticleAction request)
+        {
+            if (!saved) return;
+            ApiCache.Remove(ApiCache.PublishedArticlesListKey);
+            ApiCache.Remove(ApiCache.PublishedArticleKey(request.ArticleId));
+            ApiCache.Remove(ApiCache.PublishedArticlesByAuthorKey(request.Username));
         }
 
         public static List<dtoPendingReviewArticleResponse> GetPendingReviewArticles()
@@ -62,34 +133,17 @@ namespace FrameworkDemo.BusinessLogic
             Guid articleId, Guid? versionId,
             dtoArticleReviewDecisionRequest request, string editorUsername)
         {
-            if (request == null)
-                return Response<dtoArticleReviewDecisionResponse>.Error(
-                    "Request body is required.", HttpStatusCode.BadRequest);
-            if (String.IsNullOrWhiteSpace(request.Decision))
-                return Response<dtoArticleReviewDecisionResponse>.Error(
-                    "A review decision is required.", HttpStatusCode.BadRequest);
-            if (String.IsNullOrWhiteSpace(request.Feedback))
-                return Response<dtoArticleReviewDecisionResponse>.Error(
-                    "Review feedback is required.", HttpStatusCode.BadRequest);
-            if (String.IsNullOrWhiteSpace(editorUsername))
-                return Response<dtoArticleReviewDecisionResponse>.Error(
-                    "Authenticated username is missing.", HttpStatusCode.Unauthorized);
-
-            string decision = request.Decision.Trim();
-            if (String.Equals(decision, "Published", StringComparison.OrdinalIgnoreCase))
-                decision = "Published";
-            else if (String.Equals(decision, "Rejected", StringComparison.OrdinalIgnoreCase))
-                decision = "Rejected";
-            else if (String.Equals(decision, "Needs Improvement", StringComparison.OrdinalIgnoreCase))
-                decision = "Needs Improvement";
-            else
-                return Response<dtoArticleReviewDecisionResponse>.Error(
-                    "Decision must be Published, Rejected, or Needs Improvement.",
-                    HttpStatusCode.BadRequest);
-
-            string feedback = request.Feedback.Trim();
+            Response<string> dtoValidation = ValidateReviewDecisionBeforePresave(request, editorUsername);
+            if (dtoValidation.IsError)
+                return Response<dtoArticleReviewDecisionResponse>.Error(dtoValidation.Message, dtoValidation.ErrorStatusCode.Value);
+            ArticleReviewCommand poco = PresaveReviewDecision(articleId, versionId, request, editorUsername, dtoValidation.Data);
+            Response<bool> pocoValidation = ValidateReviewDecisionBeforeSave(poco);
+            if (pocoValidation.IsError)
+                return Response<dtoArticleReviewDecisionResponse>.Error(pocoValidation.Message, pocoValidation.ErrorStatusCode.Value);
+            string decision = poco.Decision;
+            string feedback = poco.Feedback;
             ArticleReviewOutcome outcome = DbArticle.DecideReview(
-                articleId, versionId, editorUsername, decision, feedback);
+                poco.ArticleId, poco.VersionId, poco.EditorUsername, decision, feedback);
             if (!outcome.EditorFound)
                 return Response<dtoArticleReviewDecisionResponse>.Error(
                     "Authenticated editor was not found.", HttpStatusCode.Unauthorized);
@@ -100,12 +154,7 @@ namespace FrameworkDemo.BusinessLogic
                 return Response<dtoArticleReviewDecisionResponse>.Error(
                     "An editor cannot review their own article.", HttpStatusCode.Forbidden);
 
-            if (decision == "Published")
-            {
-                ApiCache.Remove(ApiCache.PublishedArticlesListKey);
-                ApiCache.Remove(ApiCache.PublishedArticleKey(articleId));
-                ApiCache.Remove(ApiCache.PublishedArticlesByAuthorKey(outcome.AuthorUsername));
-            }
+            AfterReviewDecisionSave(poco, outcome);
 
             return Response<dtoArticleReviewDecisionResponse>.Success(
                 new dtoArticleReviewDecisionResponse
@@ -131,6 +180,9 @@ namespace FrameworkDemo.BusinessLogic
                 return Response<dtoCreateArticleResponse>.Error(
                     dtoValidation.Message, dtoValidation.ErrorStatusCode.Value);
             }
+            Response<bool> identityValidation = ValidateAuthorIdentity(username);
+            if (identityValidation.IsError)
+                return Response<dtoCreateArticleResponse>.Error(identityValidation.Message, identityValidation.ErrorStatusCode.Value);
 
             // The JWT created by server contains the username claim.
             // The author ID is looked up from that authenticated username,
@@ -161,13 +213,14 @@ namespace FrameworkDemo.BusinessLogic
             Response<bool> blocksValidation = ValidateBeforeSave(blocks);
 
             if (articleValidation.IsError)
-                throw new InvalidOperationException(articleValidation.Message);
+                return Response<dtoCreateArticleResponse>.Error(articleValidation.Message, articleValidation.ErrorStatusCode.Value);
             if (versionValidation.IsError)
-                throw new InvalidOperationException(versionValidation.Message);
+                return Response<dtoCreateArticleResponse>.Error(versionValidation.Message, versionValidation.ErrorStatusCode.Value);
             if (blocksValidation.IsError)
-                throw new InvalidOperationException(blocksValidation.Message);
+                return Response<dtoCreateArticleResponse>.Error(blocksValidation.Message, blocksValidation.ErrorStatusCode.Value);
 
             Save(article, version, blocks);
+            AfterSave(article.ArticleId, username);
 
             return Response<dtoCreateArticleResponse>.Success(
                 new dtoCreateArticleResponse
@@ -188,6 +241,10 @@ namespace FrameworkDemo.BusinessLogic
                 return Response<dtoCreateArticleResponse>.Error(
                     dtoValidation.Message, dtoValidation.ErrorStatusCode.Value);
 
+            Response<bool> identityValidation = ValidateAuthorIdentity(username);
+            if (identityValidation.IsError)
+                return Response<dtoCreateArticleResponse>.Error(identityValidation.Message, identityValidation.ErrorStatusCode.Value);
+
             int? draftStatusId = DbArticle.GetStatusIdByName("Draft");
             if (!draftStatusId.HasValue)
                 throw new InvalidOperationException("Draft status was not found.");
@@ -198,24 +255,29 @@ namespace FrameworkDemo.BusinessLogic
                     "Authenticated user was not found.", HttpStatusCode.Unauthorized);
 
             Dictionary<string, int> blockTypeIds = DbArticle.GetBlockTypeIds();
-            ArticleVersion version = new ArticleVersion
-            {
-                VersionId = Guid.NewGuid(),
-                ArticleId = articleId,
-                Title = request.Title.Trim(),
-                StatusId = draftStatusId.Value,
-                CreatedBy = authorId.Value
-            };
+            ArticleVersion version = PresaveNextVersion(request, articleId, authorId.Value, draftStatusId.Value);
             List<ContentBlock> blocks = PresaveContentBlocks(
                 request, version.VersionId, blockTypeIds);
             Response<bool> versionValidation = ValidateBeforeSave(version);
             if (versionValidation.IsError)
-                throw new InvalidOperationException(versionValidation.Message);
+                return Response<dtoCreateArticleResponse>.Error(versionValidation.Message, versionValidation.ErrorStatusCode.Value);
             Response<bool> blocksValidation = ValidateBeforeSave(blocks);
             if (blocksValidation.IsError)
-                throw new InvalidOperationException(blocksValidation.Message);
+                return Response<dtoCreateArticleResponse>.Error(blocksValidation.Message, blocksValidation.ErrorStatusCode.Value);
 
-            SaveNextVersion(username, version, blocks);
+            try
+            {
+                SaveNextVersion(username, version, blocks);
+            }
+            catch (KeyNotFoundException exception)
+            {
+                return Response<dtoCreateArticleResponse>.Error(exception.Message, HttpStatusCode.NotFound);
+            }
+            catch (InvalidOperationException exception)
+            {
+                return Response<dtoCreateArticleResponse>.Error(exception.Message, HttpStatusCode.Conflict);
+            }
+            AfterSave(articleId, username);
             return Response<dtoCreateArticleResponse>.Success(
                 new dtoCreateArticleResponse
                 {
@@ -232,6 +294,9 @@ namespace FrameworkDemo.BusinessLogic
             if (request == null)
                 return Response<bool>.Error(
                     "Request body is required", HttpStatusCode.BadRequest);
+            IList<ValidationResult> annotationErrors = new List<ValidationResult>();
+            if (!Validator.TryValidateObject(request, new ValidationContext(request), annotationErrors, true))
+                return Response<bool>.Error(String.Join(" ", annotationErrors), HttpStatusCode.BadRequest);
             if (String.IsNullOrWhiteSpace(request.Title))
                 return Response<bool>.Error(
                     "Title is required", HttpStatusCode.BadRequest);
@@ -261,6 +326,70 @@ namespace FrameworkDemo.BusinessLogic
             return Response<bool>.Success(true);
         }
 
+        public static Response<bool> ValidateAuthorIdentity(string username)
+        {
+            return String.IsNullOrWhiteSpace(username)
+                ? Response<bool>.Error("Authenticated username is missing.", HttpStatusCode.Unauthorized)
+                : Response<bool>.Success(true);
+        }
+
+        public static Response<string> ValidateReviewDecisionBeforePresave(
+            dtoArticleReviewDecisionRequest request, string editorUsername)
+        {
+            if (request == null)
+                return Response<string>.Error("Request body is required.", HttpStatusCode.BadRequest);
+            IList<ValidationResult> errors = new List<ValidationResult>();
+            if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
+                return Response<string>.Error(String.Join(" ", errors), HttpStatusCode.BadRequest);
+            if (String.IsNullOrWhiteSpace(request.Decision) || String.IsNullOrWhiteSpace(request.Feedback))
+                return Response<string>.Error("Decision and feedback are required.", HttpStatusCode.BadRequest);
+            if (String.IsNullOrWhiteSpace(editorUsername))
+                return Response<string>.Error("Authenticated username is missing.", HttpStatusCode.Unauthorized);
+            string decision = NormalizeReviewDecision(request.Decision);
+            return decision == null
+                ? Response<string>.Error("Decision must be Published, Rejected, or Needs Improvement.", HttpStatusCode.BadRequest)
+                : Response<string>.Success(decision);
+        }
+
+        public static ArticleReviewCommand PresaveReviewDecision(Guid articleId, Guid? versionId,
+            dtoArticleReviewDecisionRequest request, string editorUsername, string normalizedDecision)
+        {
+            return new ArticleReviewCommand
+            {
+                ArticleId = articleId,
+                VersionId = versionId,
+                EditorUsername = editorUsername,
+                Decision = normalizedDecision,
+                Feedback = request.Feedback
+            };
+        }
+
+        public static Response<bool> ValidateReviewDecisionBeforeSave(ArticleReviewCommand request)
+        {
+            if (request == null || request.ArticleId == Guid.Empty ||
+                String.IsNullOrWhiteSpace(request.EditorUsername) ||
+                String.IsNullOrWhiteSpace(request.Feedback) ||
+                NormalizeReviewDecision(request.Decision) == null)
+                return Response<bool>.Error("Review decision data is invalid.", HttpStatusCode.BadRequest);
+            return Response<bool>.Success(true);
+        }
+
+        public static void AfterReviewDecisionSave(ArticleReviewCommand command, ArticleReviewOutcome outcome)
+        {
+            if (command.Decision != "Published" || outcome == null || !outcome.PendingVersionFound) return;
+            ApiCache.Remove(ApiCache.PublishedArticlesListKey);
+            ApiCache.Remove(ApiCache.PublishedArticleKey(command.ArticleId));
+            ApiCache.Remove(ApiCache.PublishedArticlesByAuthorKey(outcome.AuthorUsername));
+        }
+
+        private static string NormalizeReviewDecision(string decision)
+        {
+            if (String.Equals(decision, "Published", StringComparison.OrdinalIgnoreCase)) return "Published";
+            if (String.Equals(decision, "Rejected", StringComparison.OrdinalIgnoreCase)) return "Rejected";
+            if (String.Equals(decision, "Needs Improvement", StringComparison.OrdinalIgnoreCase)) return "Needs Improvement";
+            return null;
+        }
+
         public static Article PresaveArticle(Guid authorId)
         {
             return new Article
@@ -282,6 +411,19 @@ namespace FrameworkDemo.BusinessLogic
                 Title = request.Title,
                 StatusId = draftStatusId,
                 CreatedBy = article.AuthorId
+            };
+        }
+
+        public static ArticleVersion PresaveNextVersion(dtoCreateArticleRequest request,
+            Guid articleId, Guid authorId, int draftStatusId)
+        {
+            return new ArticleVersion
+            {
+                VersionId = Guid.NewGuid(),
+                ArticleId = articleId,
+                Title = request.Title,
+                StatusId = draftStatusId,
+                CreatedBy = authorId
             };
         }
 
@@ -365,6 +507,13 @@ namespace FrameworkDemo.BusinessLogic
             List<ContentBlock> blocks)
         {
             DbArticle.SaveNewArticle(article, version, blocks);
+        }
+
+        public static void AfterSave(Guid articleId, string username)
+        {
+            ApiCache.Remove(ApiCache.PublishedArticlesListKey);
+            ApiCache.Remove(ApiCache.PublishedArticleKey(articleId));
+            ApiCache.Remove(ApiCache.PublishedArticlesByAuthorKey(username));
         }
 
         public static int SaveNextVersion(string username, ArticleVersion version,

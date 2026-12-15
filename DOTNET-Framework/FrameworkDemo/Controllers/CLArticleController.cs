@@ -186,22 +186,8 @@ namespace FrameworkDemo.Controllers
             "An unexpected error occurred during database transaction processing.")]
         public IHttpActionResult CreateArticle([FromBody] dtoCreateArticleRequest request)
         {
-            if (request == null)
-            {
-                return Error(HttpStatusCode.BadRequest, "Request body is required.");
-            }
-
-            if (!ModelState.IsValid)
-            {
-                return Error(HttpStatusCode.BadRequest, "Request validation failed.");
-            }
-
             string username = User.Identity.Name;
 
-            if (String.IsNullOrWhiteSpace(username))
-            {
-                return Error(HttpStatusCode.Unauthorized, "The authenticated user could not be identified.");
-            }
 
             try
             {
@@ -222,10 +208,6 @@ namespace FrameworkDemo.Controllers
 
                     return Error(HttpStatusCode.InternalServerError, result.Message);
                 }
-
-                ApiCache.Remove(ApiCache.PublishedArticlesListKey);
-                ApiCache.Remove(
-                    ApiCache.PublishedArticleKey(result.Data.ArticleId));
 
                 return Content(HttpStatusCode.Created, Response<object>.Success(new
                 {
@@ -277,12 +259,11 @@ namespace FrameworkDemo.Controllers
         public IHttpActionResult DeleteArticle(Guid id)
         {
             string username = User.Identity.Name;
-            if (String.IsNullOrWhiteSpace(username))
-                return Error(HttpStatusCode.Unauthorized, "The authenticated user could not be identified.");
             try
             {
-                if (!BLArticle.DeleteArticle(id, username))
-                    return Error(HttpStatusCode.NotFound, "The article was not found for the authenticated author.");
+                Response<bool> result = BLArticle.DeleteArticle(id, username);
+                if (result.IsError)
+                    return Error(result.ErrorStatusCode.Value, result.Message);
 
                 return Ok(Response<bool>.Success(true));
             }
@@ -459,11 +440,7 @@ namespace FrameworkDemo.Controllers
         public IHttpActionResult CreateArticleVersion(
             Guid articleId, [FromBody] dtoCreateArticleRequest request)
         {
-            if (!ModelState.IsValid)
-                return Error(HttpStatusCode.BadRequest, "Request validation failed.");
             string username = User.Identity.Name;
-            if (String.IsNullOrWhiteSpace(username))
-                return Error(HttpStatusCode.Unauthorized, "The authenticated user could not be identified.");
             try
             {
                 FrameworkDemo.Helpers.Response<dtoCreateArticleResponse> result =
@@ -514,12 +491,11 @@ namespace FrameworkDemo.Controllers
         public IHttpActionResult SubmitForReview(Guid articleId, Guid? versionId = null)
         {
             string username = User.Identity.Name;
-            if (String.IsNullOrWhiteSpace(username))
-                return Error(HttpStatusCode.Unauthorized, "The authenticated user could not be identified.");
             try
             {
-                if (!BLArticle.SubmitForReview(articleId, versionId, username))
-                    return Error(HttpStatusCode.Conflict, "The article may not belong to you or may no longer be a Draft.");
+                Response<bool> result = BLArticle.SubmitForReview(articleId, versionId, username);
+                if (result.IsError)
+                    return Error(result.ErrorStatusCode.Value, result.Message);
                 return Ok(Response<object>.Success(new { articleId = articleId, versionId = versionId, status = "Pending Editor Review" }));
             }
             catch (Exception exception)
@@ -623,8 +599,6 @@ namespace FrameworkDemo.Controllers
             [FromBody] dtoArticleReviewDecisionRequest request,
             Guid? versionId = null)
         {
-            if (!ModelState.IsValid)
-                return Error(HttpStatusCode.BadRequest, "Request validation failed.");
             try
             {
                 FrameworkDemo.Helpers.Response<dtoArticleReviewDecisionResponse> result =

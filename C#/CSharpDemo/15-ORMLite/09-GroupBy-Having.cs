@@ -74,8 +74,10 @@ public static class GroupByHavingDemo
             })
             .GroupBy(articleTag => articleTag.ArticleId);
 
+        Console.WriteLine(tagCountQuery.ToSelectStatement());
         List<TagCountByArticle> tagCounts =
             db.Select<TagCountByArticle>(tagCountQuery);
+
 
         if (tagCounts.Count == 0)
         {

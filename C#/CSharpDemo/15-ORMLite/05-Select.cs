@@ -145,6 +145,7 @@ public static class SelectDemo
 
         List<Category> categories =
             db.Select<Category>(category => category.Name.Contains(searchText));
+        Console.WriteLine(db.GetLastSql());
 
         ShowCategories(categories);
     }

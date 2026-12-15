@@ -8,6 +8,8 @@ using System;
 using System.Configuration;
 using System.Net;
 using System.Text;
+using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace FrameworkDemo.BusinessLogic
 {
@@ -56,6 +58,9 @@ namespace FrameworkDemo.BusinessLogic
         {
             if (request == null)
                 return Response<string>.Error("Request body is required.", HttpStatusCode.BadRequest);
+            IList<ValidationResult> modelErrors = new List<ValidationResult>();
+            if (!Validator.TryValidateObject(request, new ValidationContext(request), modelErrors, true))
+                return Response<string>.Error(String.Join(" ", modelErrors), HttpStatusCode.BadRequest);
             if (String.IsNullOrWhiteSpace(request.RequestedRole))
                 return Response<string>.Error("Choose Reader or Author.", HttpStatusCode.BadRequest);
             string role = request.RequestedRole.Trim();
@@ -114,8 +119,9 @@ namespace FrameworkDemo.BusinessLogic
 
         public static Response<dtoLoginResponse> Login(dtoLoginRequest request)
         {
-            if (request == null)
-                return Response<dtoLoginResponse>.Error("Request body is required.", HttpStatusCode.BadRequest);
+            Response<bool> dtoValidation = ValidateLoginBeforePresave(request);
+            if (dtoValidation.IsError)
+                return Response<dtoLoginResponse>.Error(dtoValidation.Message, dtoValidation.ErrorStatusCode.Value);
             UserAccount account = DbAuth.GetAccountByIdentifier(request.Identifier);
             if (account == null || !BCrypt.Net.BCrypt.Verify(request.Password, account.PasswordHash))
                 return Response<dtoLoginResponse>.Error(
@@ -135,6 +141,16 @@ namespace FrameworkDemo.BusinessLogic
                 Email = account.Email,
                 Roles = account.Roles
             });
+        }
+
+        public static Response<bool> ValidateLoginBeforePresave(dtoLoginRequest request)
+        {
+            if (request == null)
+                return Response<bool>.Error("Request body is required.", HttpStatusCode.BadRequest);
+            IList<ValidationResult> errors = new List<ValidationResult>();
+            if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
+                return Response<bool>.Error(String.Join(" ", errors), HttpStatusCode.BadRequest);
+            return Response<bool>.Success(true);
         }
     }
 }

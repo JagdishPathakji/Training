@@ -347,7 +347,7 @@ builder.Services.AddRateLimiter((options) =>
     };
 });
 
-/*
+    /*
 `builder.Configuration` is the configuration system created by `WebApplication.CreateBuilder(args)`. Calling `GetConnectionString("KnowledgeBase")` looks up the setting named `ConnectionStrings:KnowledgeBase` - the key we added to User Secrets.
 
 The `??` throw handles the case where that setting is missing. Instead of continuing with an empty connection string and failing later in a confusing way, the app stops with a clear error. It checks that the setting exists; it does not check that MySQL server is reachable or that credentials work. Those checks happen later when the app tries to connect to the database.

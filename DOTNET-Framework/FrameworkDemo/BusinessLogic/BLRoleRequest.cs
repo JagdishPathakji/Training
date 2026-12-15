@@ -5,6 +5,7 @@ using FrameworkDemo.Models.POCO;
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.ComponentModel.DataAnnotations;
 
 namespace FrameworkDemo.BusinessLogic
 {
@@ -26,6 +27,7 @@ namespace FrameworkDemo.BusinessLogic
             if (!Save(poco))
                 return Response<dtoRoleRequestCreatedResponse>.Error(
                     "You already have this role or have already requested it.", HttpStatusCode.Conflict);
+            AfterSave(poco);
             return Response<dtoRoleRequestCreatedResponse>.Success(
                 new dtoRoleRequestCreatedResponse
                 {
@@ -40,6 +42,9 @@ namespace FrameworkDemo.BusinessLogic
         {
             if (request == null)
                 return Response<string>.Error("Request body is required.", HttpStatusCode.BadRequest);
+            IList<ValidationResult> errors = new List<ValidationResult>();
+            if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
+                return Response<string>.Error(String.Join(" ", errors), HttpStatusCode.BadRequest);
             string role = NormalizeRequestedRole(request.RequestedRole);
             if (role == null)
                 return Response<string>.Error(
@@ -79,6 +84,11 @@ namespace FrameworkDemo.BusinessLogic
             return DbRoleRequest.Submit(request);
         }
 
+        public static void AfterSave(RoleRequest request)
+        {
+            // No related table or cache requires an update after a request is inserted.
+        }
+
         public static List<dtoPendingRoleRequestResponse> GetPending(bool isSuperAdmin)
         {
             return DbRoleRequest.GetPending(isSuperAdmin);
@@ -88,19 +98,16 @@ namespace FrameworkDemo.BusinessLogic
             Guid requestId, dtoRoleRequestDecisionRequest request,
             string reviewerUsername, bool isSuperAdmin)
         {
-            if (request == null)
+            Response<string> dtoValidation = ValidateDecisionBeforePresave(request, reviewerUsername);
+            if (dtoValidation.IsError)
                 return Response<dtoRoleRequestDecisionResponse>.Error(
-                    "Request body is required.", HttpStatusCode.BadRequest);
-            string decision = NormalizeDecision(request.Decision);
-            if (decision == null)
-                return Response<dtoRoleRequestDecisionResponse>.Error(
-                    "Decision must be Approved or Rejected.", HttpStatusCode.BadRequest);
-            if (String.IsNullOrWhiteSpace(reviewerUsername))
-                return Response<dtoRoleRequestDecisionResponse>.Error(
-                    "Authenticated username is missing.", HttpStatusCode.Unauthorized);
-
+                    dtoValidation.Message, dtoValidation.ErrorStatusCode.Value);
+            RoleRequestDecision poco = PresaveDecision(requestId, request, reviewerUsername, dtoValidation.Data);
+            Response<bool> pocoValidation = ValidateDecisionBeforeSave(poco);
+            if (pocoValidation.IsError)
+                return Response<dtoRoleRequestDecisionResponse>.Error(pocoValidation.Message, pocoValidation.ErrorStatusCode.Value);
             RoleRequestDecisionOutcome outcome = SaveDecision(
-                requestId, reviewerUsername, isSuperAdmin, decision, request.ReviewNote);
+                poco, isSuperAdmin);
             if (outcome.Code == "ReviewerNotFound")
                 return Response<dtoRoleRequestDecisionResponse>.Error(
                     "Authenticated reviewer was not found.", HttpStatusCode.Unauthorized);
@@ -110,15 +117,45 @@ namespace FrameworkDemo.BusinessLogic
             if (outcome.Code == "SelfReview" || outcome.Code == "AdminRequestForbidden")
                 return Response<dtoRoleRequestDecisionResponse>.Error(
                     "The reviewer is not allowed to decide this request.", HttpStatusCode.Forbidden);
-            return Response<dtoRoleRequestDecisionResponse>.Success(
-                new dtoRoleRequestDecisionResponse { RequestId = requestId, Decision = outcome.Decision });
+            dtoRoleRequestDecisionResponse response = new dtoRoleRequestDecisionResponse { RequestId = requestId, Decision = outcome.Decision };
+            AfterDecisionSave(poco, outcome);
+            return Response<dtoRoleRequestDecisionResponse>.Success(response);
         }
 
-        public static RoleRequestDecisionOutcome SaveDecision(Guid requestId,
-            string reviewerUsername, bool isSuperAdmin, string decision, string reviewNote)
+        public static Response<string> ValidateDecisionBeforePresave(dtoRoleRequestDecisionRequest request, string reviewerUsername)
         {
-            return DbRoleRequest.Decide(requestId, reviewerUsername,
-                isSuperAdmin, decision, reviewNote);
+            if (request == null) return Response<string>.Error("Request body is required.", HttpStatusCode.BadRequest);
+            IList<ValidationResult> errors = new List<ValidationResult>();
+            if (!Validator.TryValidateObject(request, new ValidationContext(request), errors, true))
+                return Response<string>.Error(String.Join(" ", errors), HttpStatusCode.BadRequest);
+            string decision = NormalizeDecision(request.Decision);
+            if (decision == null) return Response<string>.Error("Decision must be Approved or Rejected.", HttpStatusCode.BadRequest);
+            if (String.IsNullOrWhiteSpace(reviewerUsername)) return Response<string>.Error("Authenticated username is missing.", HttpStatusCode.Unauthorized);
+            return Response<string>.Success(decision);
+        }
+
+        public static RoleRequestDecision PresaveDecision(Guid requestId, dtoRoleRequestDecisionRequest request, string reviewerUsername, string decision)
+        {
+            return new RoleRequestDecision { RequestId = requestId, ReviewerUsername = reviewerUsername, Decision = decision, ReviewNote = request.ReviewNote };
+        }
+
+        public static Response<bool> ValidateDecisionBeforeSave(RoleRequestDecision request)
+        {
+            if (request == null || request.RequestId == Guid.Empty || String.IsNullOrWhiteSpace(request.ReviewerUsername) ||
+                (request.Decision != "Approved" && request.Decision != "Rejected"))
+                return Response<bool>.Error("Role request decision data is invalid.", HttpStatusCode.BadRequest);
+            return Response<bool>.Success(true);
+        }
+
+        public static void AfterDecisionSave(RoleRequestDecision request, RoleRequestDecisionOutcome outcome)
+        {
+            // No cache or other-table update is required after this decision in the current workflow.
+        }
+
+        public static RoleRequestDecisionOutcome SaveDecision(RoleRequestDecision request, bool isSuperAdmin)
+        {
+            return DbRoleRequest.Decide(request.RequestId, request.ReviewerUsername,
+                isSuperAdmin, request.Decision, request.ReviewNote);
         }
 
         private static string NormalizeRequestedRole(string role)
