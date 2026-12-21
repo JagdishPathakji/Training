@@ -1,3 +1,4 @@
+using FrameworkDemo.Filters;
 using FrameworkDemo.Models.DTO;
 using FrameworkDemo.BusinessLogic;
 using FrameworkDemo.Helpers;
@@ -12,7 +13,7 @@ using System.Web.Http.Description;
 namespace FrameworkDemo.Controllers
 {
     [RoutePrefix("api/role-requests")]
-    [Authorize]
+    [RequireRole]
     public class CLRoleRequestController : ApiController
     {
         /// <summary>
@@ -69,7 +70,7 @@ namespace FrameworkDemo.Controllers
         /// </remarks>
         [HttpGet]
         [Route("pending")]
-        [Authorize(Roles = "Admin,SuperAdmin")]
+        [RequireRole(Roles = "Admin,SuperAdmin")]
         [ResponseType(typeof(Response<List<dtoPendingRoleRequestResponse>>))]
         [SwaggerResponse(
             HttpStatusCode.OK,
@@ -106,7 +107,7 @@ namespace FrameworkDemo.Controllers
         /// </remarks>
         [HttpPost]
         [Route("{requestId:guid}/decision")]
-        [Authorize(Roles = "Admin,SuperAdmin")]
+        [RequireRole(Roles = "Admin,SuperAdmin")]
         [ResponseType(typeof(Response<dtoRoleRequestDecisionResponse>))]
         [SwaggerResponse(
             HttpStatusCode.OK,

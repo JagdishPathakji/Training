@@ -1,4 +1,5 @@
-﻿using System;
+using FrameworkDemo.Filters;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -11,7 +12,7 @@ namespace FrameworkDemo.Controllers
     public class ValuesController : ApiController
     {
         // GET api/values
-        [Authorize]
+        [RequireRole]
         public Response<IEnumerable<string>> Get()
         {
             return Response<IEnumerable<string>>.Success(new string[] { "value1", "value2" });

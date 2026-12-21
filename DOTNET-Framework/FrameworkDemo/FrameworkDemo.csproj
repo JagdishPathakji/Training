@@ -300,6 +300,8 @@
     <Compile Include="Models\DTO\dtoLogin.cs" />
     <Compile Include="Models\DTO\dtoRegister.cs" />
     <Compile Include="Models\DTO\dtoRoleRequest.cs" />
+    <Compile Include="Filters\JwtAuthenticationAttribute.cs" />
+    <Compile Include="Filters\RequireRoleAttribute.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="App_Data\sample.txt" />

@@ -1,14 +1,16 @@
-using FrameworkDemo.Caching;
 using FrameworkDemo.BusinessLogic;    
+using FrameworkDemo.Caching;
+using FrameworkDemo.Filters;
 using FrameworkDemo.Helpers;
 using FrameworkDemo.Models.DTO;
+using Swashbuckle.Swagger.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Web.Http;
 using System.Web.Http.Description;
-using Swashbuckle.Swagger.Annotations;
+using FrameworkDemo.Filters;
 
 namespace FrameworkDemo.Controllers
 {
@@ -31,7 +33,7 @@ namespace FrameworkDemo.Controllers
         /// <returns>A list of published articles.</returns>
         [HttpGet]
         [Route("api/articles")]
-        [Authorize]
+        [RequireRole]
         [ResponseType(typeof(Response<List<dtoArticle>>))]
         [SwaggerResponse(
             HttpStatusCode.OK,
@@ -96,7 +98,7 @@ namespace FrameworkDemo.Controllers
         /// <returns>The published article matching the specified ID.</returns>
         [HttpGet]
         [Route("api/articles/{id:guid}")]
-        [Authorize]
+        [RequireRole]
         [ResponseType(typeof(Response<dtoArticle>))]
         [SwaggerResponse(
             HttpStatusCode.OK,
@@ -166,7 +168,7 @@ namespace FrameworkDemo.Controllers
         /// <returns>Metadata for the newly created draft article including article ID and version ID.</returns>
         [HttpPost]
         [Route("api/articles")]
-        [Authorize(Roles = "Author")]
+        [RequireRole(Roles = "Author")]
         [ResponseType(typeof(Response<dtoCreateArticleResponse>))]
         [SwaggerResponse(
             HttpStatusCode.Created,
@@ -240,7 +242,7 @@ namespace FrameworkDemo.Controllers
         /// <returns>HTTP 204 No Content upon successful deletion.</returns>
         [HttpDelete]
         [Route("api/articles/{id:guid}")]
-        [Authorize(Roles = "Author")]
+        [RequireRole(Roles = "Author")]
         [SwaggerResponse(
             HttpStatusCode.NoContent,
             "The article was deleted successfully.")]
@@ -298,7 +300,7 @@ namespace FrameworkDemo.Controllers
         /// <returns>A list of published articles in V1 format.</returns>
         [HttpGet]
         [Route("api/v1/authors/{username}/articles")]
-        [Authorize]
+        [RequireRole]
         [ResponseType(typeof(Response<List<dtoArticleAuthorV1Response>>))]
         [SwaggerResponse(
             HttpStatusCode.OK,
@@ -350,7 +352,7 @@ namespace FrameworkDemo.Controllers
         /// types of versioning
         [HttpGet]
         [Route("api/v2/authors/{username}/articles")]
-        [Authorize]
+        [RequireRole]
         [ResponseType(typeof(Response<List<dtoArticleAuthorV2Response>>))]
         [SwaggerResponse(
             HttpStatusCode.OK,
@@ -398,7 +400,7 @@ namespace FrameworkDemo.Controllers
         /// <returns>The article's versions from newest to oldest.</returns>
         [HttpGet]
         [Route("api/articles/{articleId:guid}/versions")]
-        [Authorize(Roles = "Admin,SuperAdmin")]
+        [RequireRole(Roles = "Admin,SuperAdmin")]
         [ResponseType(typeof(Response<List<dtoArticleVersionHistoryResponse>>))]
         [SwaggerResponse(HttpStatusCode.OK, "Article version history retrieved.", typeof(Response<List<dtoArticleVersionHistoryResponse>>))]
         [SwaggerResponse(HttpStatusCode.NotFound, "The article or its version history was not found.")]
@@ -429,7 +431,7 @@ namespace FrameworkDemo.Controllers
         /// <returns>The new version ID and version number.</returns>
         [HttpPost]
         [Route("api/articles/{articleId:guid}/versions")]
-        [Authorize(Roles = "Author")]
+        [RequireRole(Roles = "Author")]
         [ResponseType(typeof(Response<dtoCreateArticleResponse>))]
         [SwaggerResponse(HttpStatusCode.Created, "A new draft version was created.", typeof(Response<dtoCreateArticleResponse>))]
         [SwaggerResponse(HttpStatusCode.BadRequest, "The request is invalid.")]
@@ -472,7 +474,7 @@ namespace FrameworkDemo.Controllers
         [HttpPost]
         [Route("api/articles/{articleId:guid}/submit-for-review")]
         [Route("api/articles/{articleId:guid}/versions/{versionId:guid}/submit-for-review")]
-        [Authorize(Roles = "Author")]
+        [RequireRole(Roles = "Author")]
         [SwaggerResponse(
             HttpStatusCode.OK,
             "The draft was submitted for editor review.")]
@@ -510,7 +512,7 @@ namespace FrameworkDemo.Controllers
         /// <returns>Pending articles with their author and version details.</returns>
         [HttpGet]
         [Route("api/articles/pending-review")]
-        [Authorize(Roles = "Editor")]
+        [RequireRole(Roles = "Editor")]
         [ResponseType(typeof(Response<List<dtoPendingReviewArticleResponse>>))]
         [SwaggerResponse(
             HttpStatusCode.OK,
@@ -545,7 +547,7 @@ namespace FrameworkDemo.Controllers
         [HttpGet]
         [Route("api/articles/{articleId:guid}/review-details")]
         [Route("api/articles/{articleId:guid}/versions/{versionId:guid}/review-details")]
-        [Authorize(Roles = "Editor")]
+        [RequireRole(Roles = "Editor")]
         [ResponseType(typeof(Response<dtoArticleReviewDetailsResponse>))]
         [SwaggerResponse(
             HttpStatusCode.OK,
@@ -588,7 +590,7 @@ namespace FrameworkDemo.Controllers
         [HttpPost]
         [Route("api/articles/{articleId:guid}/review-decision")]
         [Route("api/articles/{articleId:guid}/versions/{versionId:guid}/review-decision")]
-        [Authorize(Roles = "Editor")]
+        [RequireRole(Roles = "Editor")]
         [SwaggerResponse(HttpStatusCode.OK, "The Editor's decision was saved.")]
         [SwaggerResponse(HttpStatusCode.BadRequest, "The request or decision is invalid.")]
         [SwaggerResponse(HttpStatusCode.Forbidden, "The Editor cannot review their own article.")]

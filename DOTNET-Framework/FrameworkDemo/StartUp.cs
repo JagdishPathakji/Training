@@ -27,27 +27,27 @@ namespace FrameworkDemo
             byte[] keyBytes =
                 System.Convert.FromBase64String(secretKey);
 
-            app.UseJwtBearerAuthentication(
-                new JwtBearerAuthenticationOptions
-                {
-                    AuthenticationMode = AuthenticationMode.Active,
+            //app.UseJwtBearerAuthentication(
+            //    new JwtBearerAuthenticationOptions
+            //    {
+            //        AuthenticationMode = AuthenticationMode.Active,
 
-                    TokenValidationParameters =
-                        new TokenValidationParameters
-                        {
-                            ValidateIssuer = true,
-                            ValidIssuer = issuer,
+            //        TokenValidationParameters =
+            //            new TokenValidationParameters
+            //            {
+            //                ValidateIssuer = true,
+            //                ValidIssuer = issuer,
 
-                            ValidateAudience = true,
-                            ValidAudience = audience,
+            //                ValidateAudience = true,
+            //                ValidAudience = audience,
 
-                            ValidateIssuerSigningKey = true,
-                            IssuerSigningKey =
-                                new SymmetricSecurityKey(keyBytes),
+            //                ValidateIssuerSigningKey = true,
+            //                IssuerSigningKey =
+            //                    new SymmetricSecurityKey(keyBytes),
 
-                            ValidateLifetime = true
-                        }
-                });
+            //                ValidateLifetime = true
+            //            }
+            //    });
         }
     }
 }

@@ -6,6 +6,7 @@ using System.Web.Http;
 using System.Web.Http.ExceptionHandling;
 using FrameworkDemo.Exceptions;
 using System.Web.Http.Cors;
+using FrameworkDemo.Filters;
 
 namespace FrameworkDemo
 {
@@ -41,6 +42,10 @@ namespace FrameworkDemo
                 typeof(IExceptionHandler),
                 new GlobalExceptionHandler()
             );
+
+            // Register JWT authentication filter
+            // When a request reaches Web API's authentication stage, Web API calls your filter's AuthenticateAsync() method.
+            config.Filters.Add(new JwtAuthenticationAttribute());
 
             // Web API routes
             config.MapHttpAttributeRoutes();

@@ -1,3 +1,4 @@
+using FrameworkDemo.Filters;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,7 +32,7 @@ namespace FrameworkDemo.Controllers
         /// <returns>A list of author user profiles.</returns>
         [HttpGet]
         [Route("api/authors")]
-        [Authorize]
+        [RequireRole]
         [ResponseType(typeof(Response<List<dtoAuthor>>))]
         [SwaggerResponse(
             HttpStatusCode.OK,
