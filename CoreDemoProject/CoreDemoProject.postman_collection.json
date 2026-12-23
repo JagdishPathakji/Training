@@ -1,0 +1,991 @@
+{
+  "info": {
+    "_postman_id": "c0re-dem0-1000-4000-9000-coredemoproj01",
+    "name": "CoreDemoProject (.NET 10)",
+    "description": "Standalone Postman collection for CoreDemoProject (.NET 10), including the 22-step automated Workflow folder (with Categories & Tags) and .NET 10 feature samples.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "prefix-path", "value": "https://localhost:7026/api" },
+    { "key": "base-url", "value": "https://localhost:7026" },
+    { "key": "adminUsername", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "authToken", "value": "" },
+    { "key": "runId", "value": "" },
+    { "key": "authorUsername", "value": "" },
+    { "key": "authorEmail", "value": "" },
+    { "key": "authorUserId", "value": "" },
+    { "key": "authorToken", "value": "" },
+    { "key": "readerUsername", "value": "" },
+    { "key": "readerEmail", "value": "" },
+    { "key": "readerUserId", "value": "" },
+    { "key": "readerToken", "value": "" },
+    { "key": "roleRequestId", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "readerEditorToken", "value": "" },
+    { "key": "articleId", "value": "" },
+    { "key": "version1Id", "value": "" },
+    { "key": "version2Id", "value": "" },
+    { "key": "versionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Workflow",
+      "description": "End-to-end 22-step automated workflow. Before running, set adminUsername & adminPassword in Collection Variables, and ensure AuthPolicy PermitLimit >= 15 during automated runs.",
+      "item": [
+        {
+          "name": "01 - Register Author",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now().toString();",
+                  "pm.collectionVariables.set(\"runId\", runId);",
+                  "pm.collectionVariables.set(\"authorUsername\", \"wf_author_\" + runId);",
+                  "pm.collectionVariables.set(\"authorEmail\", \"wf_author_\" + runId + \"@example.com\");",
+                  "pm.collectionVariables.set(\"readerUsername\", \"wf_reader_\" + runId);",
+                  "pm.collectionVariables.set(\"readerEmail\", \"wf_reader_\" + runId + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Registration returns HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Registration succeeded with the Author role\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.Username).to.eql(pm.collectionVariables.get(\"authorUsername\"));",
+                  "    pm.expect(body.Data.Roles).to.include(\"Author\");",
+                  "    pm.expect(body.Data.UserId).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"authorUserId\", body.Data.UserId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Username\": \"{{authorUsername}}\",\n  \"Email\": \"{{authorEmail}}\",\n  \"Password\": \"Training@12345\",\n  \"RequestedRole\": \"Author\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/auth/register",
+              "host": ["{{prefix-path}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "02 - Login Author",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Author login returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Login succeeded and the account has the Author role\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.Roles).to.include(\"Author\");",
+                  "    pm.expect(body.Data.AccessToken).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"authorToken\", body.Data.AccessToken);",
+                  "    pm.collectionVariables.set(\"authToken\", body.Data.AccessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Identifier\": \"{{authorUsername}}\",\n  \"Password\": \"Training@12345\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/auth/login",
+              "host": ["{{prefix-path}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "03 - Create Article (With Categories & Tags)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Article creation returns HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"First draft was created with categories and tags\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.ArticleId).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.Data.VersionId).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.Data.VersionNumber).to.eql(1);",
+                  "    pm.expect(body.Data.Status).to.eql(\"Draft\");",
+                  "    pm.expect(body.Data.Categories).to.include(\"Engineering & Technology\");",
+                  "    pm.expect(body.Data.Tags).to.include(\"dotnet-core\");",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"articleId\", body.Data.ArticleId);",
+                  "    pm.collectionVariables.set(\"version1Id\", body.Data.VersionId);",
+                  "    pm.collectionVariables.set(\"versionId\", body.Data.VersionId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Title\": \"Automated workflow article\",\n  \"Categories\": [\"Engineering & Technology\", \"Product & Design\"],\n  \"Tags\": [\"dotnet-core\", \"mysql\", \"dotnet-core\"],\n  \"Blocks\": [\n    {\n      \"Type\": \"Text\",\n      \"Content\": \"This article was created by the CoreDemoProject Postman workflow.\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/articles",
+              "host": ["{{prefix-path}}"],
+              "path": ["articles"]
+            }
+          }
+        },
+        {
+          "name": "04 - Submit Version 1 for Review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Submission returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Version 1 was submitted for review\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.articleId).to.eql(pm.collectionVariables.get(\"articleId\"));",
+                  "    pm.expect(body.Data.status).to.eql(\"Pending Editor Review\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{prefix-path}}/articles/{{articleId}}/submit-for-review",
+              "host": ["{{prefix-path}}"],
+              "path": ["articles", "{{articleId}}", "submit-for-review"]
+            }
+          }
+        },
+        {
+          "name": "05 - Register Reader",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reader registration returns HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"A Reader account was registered\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.Username).to.eql(pm.collectionVariables.get(\"readerUsername\"));",
+                  "    pm.expect(body.Data.Roles).to.include(\"Reader\");",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"readerUserId\", body.Data.UserId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Username\": \"{{readerUsername}}\",\n  \"Email\": \"{{readerEmail}}\",\n  \"Password\": \"Training@12345\",\n  \"RequestedRole\": \"Reader\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/auth/register",
+              "host": ["{{prefix-path}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "06 - Login Reader",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reader login returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Login succeeded with the Reader role\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.Roles).to.include(\"Reader\");",
+                  "    pm.expect(body.Data.AccessToken).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"readerToken\", body.Data.AccessToken);",
+                  "    pm.collectionVariables.set(\"authToken\", body.Data.AccessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Identifier\": \"{{readerUsername}}\",\n  \"Password\": \"Training@12345\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/auth/login",
+              "host": ["{{prefix-path}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "07 - Request Editor Role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Role request returns HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"An Editor role request is pending\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.RequestedRole).to.eql(\"Editor\");",
+                  "    pm.expect(body.Data.Status).to.eql(\"Pending\");",
+                  "    pm.expect(body.Data.RequestId).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"roleRequestId\", body.Data.RequestId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"RequestedRole\": \"Editor\",\n  \"Reason\": \"Needed to review and publish knowledge base articles.\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/role-requests",
+              "host": ["{{prefix-path}}"],
+              "path": ["role-requests"]
+            }
+          }
+        },
+        {
+          "name": "08 - Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Admin login returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Login succeeded with Admin or SuperAdmin role\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.Roles.some(r => r === \"Admin\" || r === \"SuperAdmin\")).to.eql(true);",
+                  "    pm.expect(body.Data.AccessToken).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"adminToken\", body.Data.AccessToken);",
+                  "    pm.collectionVariables.set(\"authToken\", body.Data.AccessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Identifier\": \"{{adminUsername}}\",\n  \"Password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/auth/login",
+              "host": ["{{prefix-path}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "09 - List Pending Role Requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pending role requests returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"The Reader's Editor request appears in the list\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data).to.be.an(\"array\");",
+                  "    const requestId = pm.collectionVariables.get(\"roleRequestId\");",
+                  "    const readerId = pm.collectionVariables.get(\"readerUserId\");",
+                  "    const match = body.Data.find(r => r.RequestId === requestId);",
+                  "    pm.expect(match).to.exist;",
+                  "    pm.expect(match.RequestedRole).to.eql(\"Editor\");",
+                  "    pm.expect(match.UserId).to.eql(readerId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{prefix-path}}/role-requests/pending",
+              "host": ["{{prefix-path}}"],
+              "path": ["role-requests", "pending"]
+            }
+          }
+        },
+        {
+          "name": "10 - Approve Editor Role Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Role request decision returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"The Editor role request was approved\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.RequestId).to.eql(pm.collectionVariables.get(\"roleRequestId\"));",
+                  "    pm.expect(body.Data.Decision).to.eql(\"Approved\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Decision\": \"Approved\",\n  \"ReviewNote\": \"Approved by the automated workflow.\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/role-requests/{{roleRequestId}}/decision",
+              "host": ["{{prefix-path}}"],
+              "path": ["role-requests", "{{roleRequestId}}", "decision"]
+            }
+          }
+        },
+        {
+          "name": "11 - Login Reader as Editor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reader login after approval returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"The account now has both Reader and Editor roles\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.Roles).to.include(\"Reader\");",
+                  "    pm.expect(body.Data.Roles).to.include(\"Editor\");",
+                  "    pm.expect(body.Data.AccessToken).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"readerEditorToken\", body.Data.AccessToken);",
+                  "    pm.collectionVariables.set(\"authToken\", body.Data.AccessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Identifier\": \"{{readerUsername}}\",\n  \"Password\": \"Training@12345\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/auth/login",
+              "host": ["{{prefix-path}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "12 - List Pending Articles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pending articles returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Version 1 appears in the pending review list\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data).to.be.an(\"array\");",
+                  "    const articleId = pm.collectionVariables.get(\"articleId\");",
+                  "    const version1Id = pm.collectionVariables.get(\"version1Id\");",
+                  "    const match = body.Data.find(item => item.ArticleId === articleId && item.VersionId === version1Id);",
+                  "    pm.expect(match).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{prefix-path}}/articles/pending-review",
+              "host": ["{{prefix-path}}"],
+              "path": ["articles", "pending-review"]
+            }
+          }
+        },
+        {
+          "name": "13 - Publish Version 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Version 1 was published\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.ArticleId).to.eql(pm.collectionVariables.get(\"articleId\"));",
+                  "    pm.expect(body.Data.VersionId).to.eql(pm.collectionVariables.get(\"version1Id\"));",
+                  "    pm.expect(body.Data.Decision).to.eql(\"Published\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Decision\": \"Published\",\n  \"Feedback\": \"Version 1 approved by the automated workflow.\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/articles/{{articleId}}/versions/{{version1Id}}/review-decision",
+              "host": ["{{prefix-path}}"],
+              "path": ["articles", "{{articleId}}", "versions", "{{version1Id}}", "review-decision"]
+            }
+          }
+        },
+        {
+          "name": "14 - Login Author After Publish",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Author login returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Login succeeded with the Author role\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.Roles).to.include(\"Author\");",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"authorToken\", body.Data.AccessToken);",
+                  "    pm.collectionVariables.set(\"authToken\", body.Data.AccessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Identifier\": \"{{authorUsername}}\",\n  \"Password\": \"Training@12345\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/auth/login",
+              "host": ["{{prefix-path}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "15 - Check Published Article",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Article list returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Published article includes title, categories, and tags\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    const articleId = pm.collectionVariables.get(\"articleId\");",
+                  "    const article = body.Data.find(item => item.ArticleId === articleId);",
+                  "    pm.expect(article).to.exist;",
+                  "    pm.expect(article.Title).to.eql(\"Automated workflow article\");",
+                  "    pm.expect(article.Categories).to.include(\"Engineering & Technology\");",
+                  "    pm.expect(article.Tags).to.include(\"dotnet-core\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{prefix-path}}/articles",
+              "host": ["{{prefix-path}}"],
+              "path": ["articles"]
+            }
+          }
+        },
+        {
+          "name": "16 - Create Version 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Version 2 creation returns HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"A new version 2 draft was created\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.ArticleId).to.eql(pm.collectionVariables.get(\"articleId\"));",
+                  "    pm.expect(body.Data.VersionNumber).to.eql(2);",
+                  "    pm.expect(body.Data.Status).to.eql(\"Draft\");",
+                  "    pm.expect(body.Data.VersionId).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.Data.VersionId).not.to.eql(pm.collectionVariables.get(\"version1Id\"));",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"version2Id\", body.Data.VersionId);",
+                  "    pm.collectionVariables.set(\"versionId\", body.Data.VersionId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Title\": \"Automated workflow article - Version 2\",\n  \"Blocks\": [\n    {\n      \"Type\": \"Text\",\n      \"Content\": \"Updated content for version 2.\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/articles/{{articleId}}/versions",
+              "host": ["{{prefix-path}}"],
+              "path": ["articles", "{{articleId}}", "versions"]
+            }
+          }
+        },
+        {
+          "name": "17 - Submit Version 2 for Review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Version 2 submission returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Version 2 was submitted for review\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.articleId).to.eql(pm.collectionVariables.get(\"articleId\"));",
+                  "    pm.expect(body.Data.versionId).to.eql(pm.collectionVariables.get(\"version2Id\"));",
+                  "    pm.expect(body.Data.status).to.eql(\"Pending Editor Review\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{prefix-path}}/articles/{{articleId}}/versions/{{version2Id}}/submit-for-review",
+              "host": ["{{prefix-path}}"],
+              "path": ["articles", "{{articleId}}", "versions", "{{version2Id}}", "submit-for-review"]
+            }
+          }
+        },
+        {
+          "name": "18 - Login Editor for Version 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reader login after approval returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"The account now has both Reader and Editor roles\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.Roles).to.include(\"Reader\");",
+                  "    pm.expect(body.Data.Roles).to.include(\"Editor\");",
+                  "    pm.expect(body.Data.AccessToken).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"readerEditorToken\", body.Data.AccessToken);",
+                  "    pm.collectionVariables.set(\"authToken\", body.Data.AccessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Identifier\": \"{{readerUsername}}\",\n  \"Password\": \"Training@12345\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/auth/login",
+              "host": ["{{prefix-path}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "19 - Check Version 2 Pending Review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pending articles returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Version 2 appears in the pending review list\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data).to.be.an(\"array\");",
+                  "    const articleId = pm.collectionVariables.get(\"articleId\");",
+                  "    const version2Id = pm.collectionVariables.get(\"version2Id\");",
+                  "    const pendingVersion = body.Data.find(item => item.ArticleId === articleId && item.VersionId === version2Id);",
+                  "    pm.expect(pendingVersion).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{prefix-path}}/articles/pending-review",
+              "host": ["{{prefix-path}}"],
+              "path": ["articles", "pending-review"]
+            }
+          }
+        },
+        {
+          "name": "20 - Publish Version 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Version 2 was published\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.ArticleId).to.eql(pm.collectionVariables.get(\"articleId\"));",
+                  "    pm.expect(body.Data.VersionId).to.eql(pm.collectionVariables.get(\"version2Id\"));",
+                  "    pm.expect(body.Data.Decision).to.eql(\"Published\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Decision\": \"Published\",\n  \"Feedback\": \"Version 2 approved by the automated workflow.\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/articles/{{articleId}}/versions/{{version2Id}}/review-decision",
+              "host": ["{{prefix-path}}"],
+              "path": ["articles", "{{articleId}}", "versions", "{{version2Id}}", "review-decision"]
+            }
+          }
+        },
+        {
+          "name": "21 - Login Author After Version 2 Publish",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Author login returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Login succeeded and the account has the Author role\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data.Roles).to.include(\"Author\");",
+                  "    pm.expect(body.Data.AccessToken).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "if (body && body.IsError === false && body.Data) {",
+                  "    pm.collectionVariables.set(\"authorToken\", body.Data.AccessToken);",
+                  "    pm.collectionVariables.set(\"authToken\", body.Data.AccessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Identifier\": \"{{authorUsername}}\",\n  \"Password\": \"Training@12345\"\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/auth/login",
+              "host": ["{{prefix-path}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "22 - Verify Version 2 Is Published",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Article list returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test(\"The article list shows version 2's published title\", function () {",
+                  "    pm.expect(body.IsError).to.eql(false);",
+                  "    pm.expect(body.Data).to.be.an(\"array\");",
+                  "    const articleId = pm.collectionVariables.get(\"articleId\");",
+                  "    const article = body.Data.find(item => item.ArticleId === articleId);",
+                  "    pm.expect(article).to.exist;",
+                  "    pm.expect(article.Title).to.eql(\"Automated workflow article - Version 2\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{prefix-path}}/articles",
+              "host": ["{{prefix-path}}"],
+              "path": ["articles"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Core Samples",
+      "description": ".NET 10 sample endpoints (JSON Polymorphism, Source Generator, Utf8JsonReader/Writer, Filter Flow, Conventional Routing, Minimal API, Health Check).",
+      "item": [
+        {
+          "name": "JSON Polymorphism",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"$type\": \"text\", \"sequenceOrder\": 1, \"text\": \"Intro paragraph\" },\n  { \"$type\": \"code\", \"sequenceOrder\": 2, \"language\": \"csharp\", \"code\": \"Console.WriteLine();\" },\n  { \"$type\": \"image\", \"sequenceOrder\": 3, \"imageUrl\": \"https://example.com/a.png\", \"caption\": \"Diagram\" }\n]"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/samples/polymorphic-blocks",
+              "host": ["{{prefix-path}}"],
+              "path": ["samples", "polymorphic-blocks"]
+            }
+          }
+        },
+        {
+          "name": "JSON Source Generator",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{prefix-path}}/samples/source-gen",
+              "host": ["{{prefix-path}}"],
+              "path": ["samples", "source-gen"]
+            }
+          }
+        },
+        {
+          "name": "Utf8JsonReader & Utf8JsonWriter",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Streaming JSON in .NET 10\",\n  \"blocks\": [\n    { \"type\": \"Text\", \"content\": \"Hello\" },\n    { \"type\": \"Code\", \"content\": \"Console.WriteLine();\" }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{prefix-path}}/samples/utf8-summary",
+              "host": ["{{prefix-path}}"],
+              "path": ["samples", "utf8-summary"]
+            }
+          }
+        },
+        {
+          "name": "4-Filter Flow Sample",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{prefix-path}}/samples/filter-flow",
+              "host": ["{{prefix-path}}"],
+              "path": ["samples", "filter-flow"]
+            }
+          }
+        },
+        {
+          "name": "Conventional Routing (Home/Index)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base-url}}/Home/Index",
+              "host": ["{{base-url}}"],
+              "path": ["Home", "Index"]
+            }
+          }
+        },
+        {
+          "name": "Minimal API (Articles)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{prefix-path}}/minimal/articles",
+              "host": ["{{prefix-path}}"],
+              "path": ["minimal", "articles"]
+            }
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base-url}}/health",
+              "host": ["{{base-url}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

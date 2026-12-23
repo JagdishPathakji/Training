@@ -192,7 +192,7 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: clientIp,
             factory: (string _) => new SlidingWindowRateLimiterOptions
             {
-                PermitLimit = 5,
+                PermitLimit = 15,
                 Window = TimeSpan.FromMinutes(1),
                 SegmentsPerWindow = 2,
                 QueueLimit = 0

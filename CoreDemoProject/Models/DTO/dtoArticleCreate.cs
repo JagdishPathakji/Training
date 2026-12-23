@@ -11,6 +11,8 @@ public sealed class dtoCreateArticleRequest
     [Required(ErrorMessage = "At least one block is required.")]
     [MinLength(1, ErrorMessage = "At least one block is required.")]
     public List<dtoCreateArticleBlockRequest> Blocks { get; set; } = new List<dtoCreateArticleBlockRequest>();
+    public List<string> Categories { get; set; } = new List<string>();
+    public List<string> Tags { get; set; } = new List<string>();
 }
 
 public sealed class dtoCreateArticleBlockRequest
@@ -30,4 +32,6 @@ public sealed class dtoCreateArticleResponse
     public int VersionNumber { get; set; }
     public string Status { get; set; } = string.Empty;
     public int BlockCount { get; set; }
+    public List<string> Categories { get; set; } = new List<string>();
+    public List<string> Tags { get; set; } = new List<string>();
 }

@@ -54,9 +54,9 @@ public sealed class BLArticle : IBLArticle
 
     // Create Article (1st Draft Version + Content Blocks)
     public async Task<Response<dtoCreateArticleResponse>> CreateArticleAsync(
-        dtoCreateArticleRequest request, string? username)
+    dtoCreateArticleRequest request, string? username)
     {
-        Response<(Guid AuthorId, int DraftStatusId, Dictionary<string, int> BlockTypes)> presaveValidation =
+        Response<(Guid AuthorId, int DraftStatusId, Dictionary<string, int> BlockTypes, Dictionary<string, int> Categories)> presaveValidation =
             await ValidateCreateBeforePresaveAsync(request, username);
         if (presaveValidation.IsError)
         {
@@ -77,55 +77,93 @@ public sealed class BLArticle : IBLArticle
         await SaveCreateAsync(objArticle, objVersion, lstBlocks);
         AfterCreateSave(objArticle, objVersion);
 
+        List<string> lstCategoryNames = request.Categories
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Select(c => c.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
         return Response<dtoCreateArticleResponse>.Success(new dtoCreateArticleResponse
         {
             ArticleId = objArticle.ArticleId,
             VersionId = objVersion.VersionId,
             VersionNumber = objVersion.VersionNumber,
             Status = "Draft",
-            BlockCount = lstBlocks.Count
+            BlockCount = lstBlocks.Count,
+            Categories = lstCategoryNames,
+            Tags = objArticle.TagNames
         });
     }
 
-    private async Task<Response<(Guid AuthorId, int DraftStatusId, Dictionary<string, int> BlockTypes)>> ValidateCreateBeforePresaveAsync(
-        dtoCreateArticleRequest request, string? username)
+    private async Task<Response<(Guid AuthorId, int DraftStatusId, Dictionary<string, int> BlockTypes, Dictionary<string, int> Categories)>> ValidateCreateBeforePresaveAsync(
+    dtoCreateArticleRequest request, string? username)
     {
         if (string.IsNullOrWhiteSpace(username))
-            return Response<(Guid, int, Dictionary<string, int>)>.Error("Authenticated username is missing.", HttpStatusCode.Unauthorized);
+            return Response<(Guid, int, Dictionary<string, int>, Dictionary<string, int>)>.Error("Authenticated username is missing.", HttpStatusCode.Unauthorized);
 
         Guid? authorId = await _dbArticle.GetAuthorIdByUsernameAsync(username);
         if (!authorId.HasValue)
-            return Response<(Guid, int, Dictionary<string, int>)>.Error("Authenticated author was not found.", HttpStatusCode.Unauthorized);
+            return Response<(Guid, int, Dictionary<string, int>, Dictionary<string, int>)>.Error("Authenticated author was not found.", HttpStatusCode.Unauthorized);
 
         int? draftStatusId = await _dbArticle.GetStatusIdByNameAsync("Draft");
         if (!draftStatusId.HasValue)
-            return Response<(Guid, int, Dictionary<string, int>)>.Error("Draft status is missing from STATUS.", HttpStatusCode.InternalServerError);
+            return Response<(Guid, int, Dictionary<string, int>, Dictionary<string, int>)>.Error("Draft status is missing from STATUS.", HttpStatusCode.InternalServerError);
 
         Dictionary<string, int> dictBlockTypes = await _dbArticle.GetBlockTypeIdsAsync();
         foreach (dtoCreateArticleBlockRequest objBlock in request.Blocks)
         {
             if (!dictBlockTypes.ContainsKey(objBlock.Type.Trim()))
             {
-                return Response<(Guid, int, Dictionary<string, int>)>.Error(
+                return Response<(Guid, int, Dictionary<string, int>, Dictionary<string, int>)>.Error(
                     $"Invalid block type '{objBlock.Type}'. Allowed: Text, Code, Image.",
                     HttpStatusCode.BadRequest);
             }
         }
 
-        return Response<(Guid, int, Dictionary<string, int>)>.Success((authorId.Value, draftStatusId.Value, dictBlockTypes));
+        Dictionary<string, int> dictCategories = await _dbArticle.GetCategoryIdsAsync();
+        foreach (string category in request.Categories)
+        {
+            string trimmed = category.Trim();
+            if (string.IsNullOrWhiteSpace(trimmed))
+                continue;
+
+            if (!dictCategories.ContainsKey(trimmed))
+            {
+                return Response<(Guid, int, Dictionary<string, int>, Dictionary<string, int>)>.Error(
+                    $"Invalid category '{trimmed}'.",
+                    HttpStatusCode.BadRequest);
+            }
+        }
+
+        return Response<(Guid, int, Dictionary<string, int>, Dictionary<string, int>)>.Success(
+            (authorId.Value, draftStatusId.Value, dictBlockTypes, dictCategories));
     }
 
     private static (Article, ArticleVersion, List<ContentBlock>) PresaveCreate(
-        dtoCreateArticleRequest request,
-        (Guid AuthorId, int DraftStatusId, Dictionary<string, int> BlockTypes) context)
+    dtoCreateArticleRequest request,
+    (Guid AuthorId, int DraftStatusId, Dictionary<string, int> BlockTypes, Dictionary<string, int> Categories) context)
     {
         Guid articleId = Guid.NewGuid();
         Guid versionId = Guid.NewGuid();
 
+        List<int> lstCategoryIds = request.Categories
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Select(c => context.Categories[c.Trim()])
+            .Distinct()
+            .ToList();
+
+        List<string> lstTagNames = request.Tags
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Select(t => t.Trim().ToLowerInvariant())
+            .Distinct()
+            .ToList();
+
         Article objArticle = new Article
         {
             ArticleId = articleId,
-            AuthorId = context.AuthorId
+            AuthorId = context.AuthorId,
+            CategoryIds = lstCategoryIds,
+            TagNames = lstTagNames
         };
 
         ArticleVersion objVersion = new ArticleVersion

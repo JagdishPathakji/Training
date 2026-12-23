@@ -71,7 +71,7 @@ public sealed class CLJsonSamplesController : ControllerBase
         Response.ContentType = "application/json";
 
         await using Utf8JsonWriter writer = new Utf8JsonWriter(Response.Body);
-        // Writes { "isError": false, "message": null, "data": { "title": "...", "blockCount": 2 } } token by token.
+        //Writes { "isError": false, "message": null, "data": { "title": "...", "blockCount": 2 } } token by token.
         writer.WriteStartObject();
         writer.WriteBoolean("isError", false);
         writer.WriteNull("message");

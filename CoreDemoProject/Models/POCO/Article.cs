@@ -6,6 +6,8 @@ public sealed class Article
     public Guid AuthorId { get; set; }
     public Guid? CurrentPublishedVersionId { get; set; }
     public DateTime CreatedAt { get; set; }
+    public List<int> CategoryIds { get; set; } = new List<int>();
+    public List<string> TagNames { get; set; } = new List<string>();
 }
 
 public sealed class ArticleVersion

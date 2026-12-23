@@ -11,6 +11,7 @@ public interface IDbArticle
     Task<Guid?> GetAuthorIdByUsernameAsync(string username);
     Task<int?> GetStatusIdByNameAsync(string statusName);
     Task<Dictionary<string, int>> GetBlockTypeIdsAsync();
+    Task<Dictionary<string, int>> GetCategoryIdsAsync();
     Task SaveNewArticleAsync(Article article, ArticleVersion version, List<ContentBlock> blocks);
     Task<bool> DeleteOwnedArticleAsync(Guid articleId, string username);
     Task<int> SubmitForReviewAsync(Guid articleId, Guid? versionId, string username);
@@ -51,12 +52,15 @@ public sealed class DbArticle : IDbArticle
         await using MySqlCommand command = new MySqlCommand(query, connection);
         command.Parameters.Add("@PublishedStatus", MySqlDbType.VarChar, 50).Value = "Published";
 
-        await using MySqlDataReader reader = await command.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
+        await using (MySqlDataReader reader = await command.ExecuteReaderAsync())
         {
-            lstArticles.Add(ReadArticle(reader));
+            while (await reader.ReadAsync())
+            {
+                lstArticles.Add(ReadArticle(reader));
+            }
         }
 
+        await LoadArticleTaxonomyAsync(connection, lstArticles);
         return lstArticles;
     }
 
@@ -80,9 +84,19 @@ public sealed class DbArticle : IDbArticle
         command.Parameters.Add("@ArticleId", MySqlDbType.VarChar, 36).Value = articleId.ToString();
         command.Parameters.Add("@PublishedStatus", MySqlDbType.VarChar, 50).Value = "Published";
 
-        await using MySqlDataReader reader = await command.ExecuteReaderAsync();
-        return await reader.ReadAsync() ? ReadArticle(reader) : null;
+        dtoArticle? objArticle = null;
+        await using (MySqlDataReader reader = await command.ExecuteReaderAsync())
+        {
+            if (await reader.ReadAsync())
+                objArticle = ReadArticle(reader);
+        }
+
+        if (objArticle != null)
+            await LoadArticleTaxonomyAsync(connection, new List<dtoArticle> { objArticle });
+
+        return objArticle;
     }
+
 
     private static dtoArticle ReadArticle(MySqlDataReader reader)
     {
@@ -93,6 +107,48 @@ public sealed class DbArticle : IDbArticle
             Title = reader.GetString("title"),
             CreatedAt = reader.GetDateTime("created_at")
         };
+    }
+
+    private static async Task LoadArticleTaxonomyAsync(MySqlConnection connection, List<dtoArticle> lstArticles)
+    {
+        if (lstArticles.Count == 0)
+            return;
+
+        Dictionary<Guid, dtoArticle> dictArticles = lstArticles.ToDictionary(a => a.ArticleId);
+
+        const string categoriesQuery = @"
+            SELECT BIN_TO_UUID(ac.article_id, 1) AS article_id, c.name
+            FROM ARTICLE_CATEGORY ac
+            INNER JOIN CATEGORY c ON c.category_id = ac.category_id
+            ORDER BY c.name;";
+
+        await using (MySqlCommand cmd = new MySqlCommand(categoriesQuery, connection))
+        await using (MySqlDataReader reader = await cmd.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+            {
+                Guid articleId = Guid.Parse(reader.GetString("article_id"));
+                if (dictArticles.TryGetValue(articleId, out dtoArticle? objArticle))
+                    objArticle.Categories.Add(reader.GetString("name"));
+            }
+        }
+
+        const string tagsQuery = @"
+            SELECT BIN_TO_UUID(atg.article_id, 1) AS article_id, t.name
+            FROM ARTICLE_TAG atg
+            INNER JOIN TAG t ON t.tag_id = atg.tag_id
+            ORDER BY t.name;";
+
+        await using (MySqlCommand cmd = new MySqlCommand(tagsQuery, connection))
+        await using (MySqlDataReader reader = await cmd.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+            {
+                Guid articleId = Guid.Parse(reader.GetString("article_id"));
+                if (dictArticles.TryGetValue(articleId, out dtoArticle? objArticle))
+                    objArticle.Tags.Add(reader.GetString("name"));
+            }
+        }
     }
 
     public async Task<Guid?> GetAuthorIdByUsernameAsync(string username)
@@ -166,6 +222,29 @@ public sealed class DbArticle : IDbArticle
         return dictBlockTypes;
     }
 
+    public async Task<Dictionary<string, int>> GetCategoryIdsAsync()
+    {
+        const string query = "SELECT category_id, name FROM CATEGORY;";
+
+        Dictionary<string, int> dictCategories =
+            new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        await using MySqlConnection connection = _connectionFactory.Create();
+        await connection.OpenAsync();
+
+        await using MySqlCommand command = new MySqlCommand(query, connection);
+        await using MySqlDataReader reader = await command.ExecuteReaderAsync();
+
+        while (await reader.ReadAsync())
+        {
+            dictCategories.Add(
+                reader.GetString("name"),
+                reader.GetInt32("category_id"));
+        }
+
+        return dictCategories;
+    }
+
     public async Task SaveNewArticleAsync(Article article, ArticleVersion version, List<ContentBlock> blocks)
     {
         const string insertArticleQuery = @"
@@ -188,6 +267,23 @@ public sealed class DbArticle : IDbArticle
             VALUES (UUID_TO_BIN(@BlockId, 1), UUID_TO_BIN(@VersionId, 1),
                     @BlockTypeId, @ContentData, @SequenceOrder);
         ";
+
+        const string insertArticleCategoryQuery = @"
+            INSERT INTO ARTICLE_CATEGORY (article_id, category_id)
+            VALUES (UUID_TO_BIN(@ArticleId, 1), @CategoryId);";
+
+        const string insertTagIgnoreQuery = @"
+            INSERT IGNORE INTO TAG (name)
+            VALUES (@TagName);";
+
+        const string getTagIdQuery = @"
+            SELECT tag_id FROM TAG
+            WHERE name = @TagName
+            LIMIT 1;";
+
+        const string insertArticleTagQuery = @"
+            INSERT INTO ARTICLE_TAG (article_id, tag_id)
+            VALUES (UUID_TO_BIN(@ArticleId, 1), @TagId);";
 
         await using MySqlConnection connection = _connectionFactory.Create();
         await connection.OpenAsync();
@@ -222,6 +318,37 @@ public sealed class DbArticle : IDbArticle
                 blockCmd.Parameters.Add("@ContentData", MySqlDbType.Text).Value = objBlock.ContentData;
                 blockCmd.Parameters.Add("@SequenceOrder", MySqlDbType.Int32).Value = objBlock.SequenceOrder;
                 await blockCmd.ExecuteNonQueryAsync();
+            }
+
+            foreach (int categoryId in article.CategoryIds)
+            {
+                await using MySqlCommand catCmd = new MySqlCommand(insertArticleCategoryQuery, connection, transaction);
+                catCmd.Parameters.Add("@ArticleId", MySqlDbType.VarChar, 36).Value = article.ArticleId.ToString();
+                catCmd.Parameters.Add("@CategoryId", MySqlDbType.Int32).Value = categoryId;
+                await catCmd.ExecuteNonQueryAsync();
+            }
+
+            foreach (string tagName in article.TagNames)
+            {
+                await using (MySqlCommand tagInsertCmd = new MySqlCommand(insertTagIgnoreQuery, connection, transaction))
+                {
+                    tagInsertCmd.Parameters.Add("@TagName", MySqlDbType.VarChar, 100).Value = tagName;
+                    await tagInsertCmd.ExecuteNonQueryAsync();
+                }
+
+                int tagId;
+                await using (MySqlCommand tagIdCmd = new MySqlCommand(getTagIdQuery, connection, transaction))
+                {
+                    tagIdCmd.Parameters.Add("@TagName", MySqlDbType.VarChar, 100).Value = tagName;
+                    tagId = Convert.ToInt32(await tagIdCmd.ExecuteScalarAsync());
+                }
+
+                await using (MySqlCommand articleTagCmd = new MySqlCommand(insertArticleTagQuery, connection, transaction))
+                {
+                    articleTagCmd.Parameters.Add("@ArticleId", MySqlDbType.VarChar, 36).Value = article.ArticleId.ToString();
+                    articleTagCmd.Parameters.Add("@TagId", MySqlDbType.Int32).Value = tagId;
+                    await articleTagCmd.ExecuteNonQueryAsync();
+                }
             }
 
             await transaction.CommitAsync();

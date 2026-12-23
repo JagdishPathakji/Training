@@ -1,6 +1,7 @@
 # The problem
 When the API returns a `Product`, the serializer must know which properties to write:
-```csharppublic sealed class Product
+```csharp
+public sealed class Product
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;

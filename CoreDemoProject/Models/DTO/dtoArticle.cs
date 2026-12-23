@@ -11,6 +11,8 @@ public sealed class dtoArticle
     public Guid AuthorId { get; set; }
     public string Title { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
+    public List<string> Categories { get; set; } = new List<string>();
+    public List<string> Tags { get; set; } = new List<string>();
 }
 
 public sealed class dtoPendingReviewArticleResponse
