@@ -132,5 +132,64 @@ namespace FrameworkDemo.DbCalls
             }
             return account;
         }
+
+        public static UserAccount GetAccountById(
+            Guid userId,
+            MySqlConnection connection,
+            MySqlTransaction transaction)
+        {
+            const string userQuery = @"
+                SELECT BIN_TO_UUID(user_id, 1) AS UserId,
+                       username, email
+                FROM `USER`
+                WHERE user_id = UUID_TO_BIN(@UserId, 1);";
+
+            UserAccount account;
+
+            using (MySqlCommand command =
+                new MySqlCommand(userQuery, connection, transaction))
+            {
+                command.Parameters.Add(
+                    "@UserId", MySqlDbType.VarChar, 36)
+                    .Value = userId.ToString();
+
+                using (MySqlDataReader reader = command.ExecuteReader())
+                {
+                    if (!reader.Read())
+                        return null;
+
+                    account = new UserAccount
+                    {
+                        UserId = Guid.Parse(reader.GetString("UserId")),
+                        Username = reader.GetString("username"),
+                        Email = reader.GetString("email")
+                    };
+                }
+            }
+
+            const string rolesQuery = @"
+                SELECT r.role_name
+                FROM USER_ROLE ur
+                INNER JOIN ROLE r ON r.role_id = ur.role_id
+                WHERE ur.user_id = UUID_TO_BIN(@UserId, 1);";
+
+            using (MySqlCommand command =
+                new MySqlCommand(rolesQuery, connection, transaction))
+            {
+                command.Parameters.Add(
+                    "@UserId", MySqlDbType.VarChar, 36)
+                    .Value = userId.ToString();
+
+                using (MySqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        account.Roles.Add(reader.GetString("role_name"));
+                    }
+                }
+            }
+
+            return account;
+        }
     }
 }

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Knowledge Base - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="css/style.css" rel="stylesheet" />
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="articles.html">Knowledge Base</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="articles.html">Articles</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="author.html">Author</a></li>
+                    <li class="nav-item"><a class="nav-link" href="editor.html">Editor</a></li>
+                    <li class="nav-item"><a class="nav-link" href="admin.html">Admin</a></li>
+                </ul>
+                <div class="d-flex align-items-center text-light">
+                    <span class="me-2 small" id="nav-username">Admin</span>
+                    <span class="badge bg-info text-dark me-3" id="nav-roles">Admin</span>
+                    <a href="index.html" class="btn btn-outline-light btn-sm" id="btn-logout">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="mb-0">Pending Role Requests</h3>
+            <button class="btn btn-outline-secondary btn-sm" id="btn-refresh-requests">Refresh</button>
+        </div>
+
+        <div class="card p-3">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Username</th>
+                            <th>Requested Role</th>
+                            <th>Reason</th>
+                            <th>Requested At</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="role-requests-body">
+                        <!-- Sample Preview Row -->
+                        <tr>
+                            <td class="fw-semibold">jane_doe</td>
+                            <td><span class="badge bg-primary">Editor</span></td>
+                            <td class="text-muted">Need to review submitted articles.</td>
+                            <td class="text-muted small">Dec 23, 2026</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-success me-1" data-bs-toggle="modal" data-bs-target="#decisionModal">
+                                    Approve
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#decisionModal">
+                                    Reject
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="fw-semibold">jane_doe</td>
+                            <td><span class="badge bg-primary">Editor</span></td>
+                            <td class="text-muted">Need to review submitted articles.</td>
+                            <td class="text-muted small">Dec 23, 2026</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-success me-1" data-bs-toggle="modal" data-bs-target="#decisionModal">
+                                    Approve
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#decisionModal">
+                                    Reject
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="fw-semibold">jane_doe</td>
+                            <td><span class="badge bg-primary">Editor</span></td>
+                            <td class="text-muted">Need to review submitted articles.</td>
+                            <td class="text-muted small">Dec 23, 2026</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-success me-1" data-bs-toggle="modal" data-bs-target="#decisionModal">
+                                    Approve
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#decisionModal">
+                                    Reject
+                                </button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="fw-semibold">jane_doe</td>
+                            <td><span class="badge bg-primary">Editor</span></td>
+                            <td class="text-muted">Need to review submitted articles.</td>
+                            <td class="text-muted small">Dec 23, 2026</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-success me-1" data-bs-toggle="modal" data-bs-target="#decisionModal">
+                                    Approve
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#decisionModal">
+                                    Reject
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role Decision Modal -->
+    <div class="modal fade" id="decisionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="role-decision-form">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="decision-modal-title">Role Request Decision</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Decision</label>
+                            <select id="role-decision-select" class="form-select" required>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Review Note (Optional)</label>
+                            <textarea id="role-review-note" class="form-control" rows="3" placeholder="Optional note..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Confirm Decision</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

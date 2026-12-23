@@ -86,5 +86,15 @@ namespace FrameworkDemo.Models.DTO
         /// </summary>
         /// <example>["Author"]</example>
         public List<string> Roles { get; set; }
+
+        /// <summary>
+        /// The refresh token used to obtain a new access token.
+        /// </summary>
+        public string RefreshToken { get; set; }
+
+        /// <summary>
+        /// Refresh token expiration time in UTC.
+        /// </summary>
+        public DateTime RefreshTokenExpiresAt { get; set; }
     }
 }

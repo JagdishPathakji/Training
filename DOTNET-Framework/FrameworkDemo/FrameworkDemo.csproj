@@ -260,6 +260,7 @@
     <Compile Include="DbCalls\DbRoleRequest.cs" />
     <Compile Include="DbCalls\DbAuth.cs" />
     <Compile Include="DbCalls\DbAuthor.cs" />
+    <Compile Include="DbCalls\DbRefreshToken.cs" />
     <Compile Include="Controllers\CLAuthController.cs" />
     <Compile Include="Controllers\CLAuthorController.cs" />
     <Compile Include="Controllers\CLDatabaseTestController.cs" />
@@ -276,6 +277,8 @@
     <Compile Include="Helpers\HttpCacheHelper.cs" />
     <Compile Include="Helpers\Response.cs" />
     <Compile Include="Helpers\JwtTokenHelper.cs" />
+    <Compile Include="Models\DTO\dtoRefreshTokenRequest.cs" />
+    <Compile Include="Models\POCO\RefreshToken.cs" />
     <Compile Include="Models\POCO\Article.cs" />
     <Compile Include="Models\POCO\ArticleVersion.cs" />
     <Compile Include="Models\POCO\ContentBlock.cs" />
@@ -302,6 +305,7 @@
     <Compile Include="Models\DTO\dtoRoleRequest.cs" />
     <Compile Include="Filters\JwtAuthenticationAttribute.cs" />
     <Compile Include="Filters\RequireRoleAttribute.cs" />
+    <Compile Include="Helpers\RefreshTokenHelper.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="App_Data\sample.txt" />

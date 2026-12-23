@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Base - Login / Register</title>
+    <!-- Bootstrap CDN Link -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- External CSS Link -->
+    <link href="css/style.css" rel="stylesheet" />
+</head>
+<body>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card p-4">
+                    <h3 class="text-center mb-3">Knowledge Base</h3>
+
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+                        <li class="nav-item w-50 text-center">
+                            <button class="nav-link active w-100" data-bs-toggle="tab" data-bs-target="#login-tab" type="button">Login</button>
+                        </li>
+                        <li class="nav-item w-50 text-center">
+                        <button class="nav-link w-100" data-bs-toggle="tab" data-bs-target="#register-tab" type="button">
+                            Register
+                        </button>
+                    </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Login Tab -->
+                         <div class="tab-pane fade show active" id="login-tab">
+                            <form id="login-form">
+                                <div class="mb-3">
+                                    <label class="form-label">Username or Email</label>
+                                    <input type="text" id="login-identifier" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" id="login-pssword" class="form-control" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Login</button>
+                            </form>
+                         </div>
+
+                         <!-- Register Tab -->
+                        <div class="tab-pane fade" id="register-tab">
+                            <form id="register-form">
+                                <div class="mb-3">
+                                    <label class="form-label">Username</label>
+                                    <input type="text" id="reg-username" class="form-control" minlength="3" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" id="reg-email" class="form-control" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" id="reg-password" class="form-control" minlength="8" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Role</label>
+                                    <select id="reg-role" class="form-select">
+                                        <option value="Reader">Reader</option>
+                                        <option value="Author">Author</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">Create Account</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- script tag -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+<!-- 
+Bootstrap classes used:
+-->
+
+<!-- container
+Centers your page content horizontally with left/right breathing room.
+Automatically adjusts max-width at different screen sizes (mobile, tablet, desktop). 
+-->
+
+<!-- py-5
+p = padding, y = top & bottom (y-axis)
+0 = 0px
+1 = 0.25rem (4px)
+2 = 0.5rem (8px)
+3 = 1rem (16px)
+4 = 1.5rem (24px)
+5 = 3rem (48px)
+-->
+
+<!-- row
+Creates a horizontal Flexbox container (display: flex; flex-wrap: wrap).
+-->
+
+<!-- justify-content-center
+Flexbox alignment that centers child columns horizontally inside a .row.
+Used here so our 5-column card sits in the middle of the screen instead of the left. 
+-->
+
+<!-- col-md-5
+Takes 5 out of 12 slices (~42% width) on medium+ screens (>= 768px).
+Below 768px (mobile), it automatically expands to full 100% width. 
+-->
+
+<!-- card
+Draws a clean white box with subtle rounded corners and a light border.
+Great for grouping login forms, articles, or dashboard panels. 
+-->
+
+<!-- p-4
+Adds padding inside all 4 sides (top, right, bottom, left) at size 4 (1.5rem / 24px).
+Keeps the inputs and headings from touching the card edges. 
+-->
+
+<!-- text-center
+Applies text-align: center to align headings or tab text in the middle. 
+-->
+
+<!-- mb-3
+m = margin, b = bottom, 3 = medium spacing (1rem / 16px).
+Adds consistent vertical gap between form fields. 
+-->
+
+<!-- nav / nav-tabs
+.nav sets up a horizontal Flexbox list; .nav-tabs adds bottom borders and tab styling.
+Together they create the "Login | Register" tab bar. 
+-->
+
+<!-- nav-item / nav-link / active
+.nav-item marks each tab wrapper (<li>); .nav-link styles the clickable button inside it.
+.active highlights whichever tab is currently selected (white background, top/side border). 
+-->
+
+<!-- w-50 / w-100
+Sets CSS width to 50% (w-50) or 100% (w-100) of the parent element.
+Used so both tabs split the bar 50/50 and buttons stretch full-width. 
+-->
+
+<!-- tab-content / tab-pane
+.tab-content wraps all switchable panels; each .tab-pane is one panel (Login or Register).
+Bootstrap's JS hides inactive .tab-panes and displays only the active one. 
+-->
+
+<!-- fade / show
+.fade gives a smooth opacity transition when switching tabs.
+.show (paired with .active) makes the initial Login tab visible on page load. 
+-->
+
+<!-- form-label
+Adds clean spacing (margin-bottom) above <label> elements so labels sit neatly over inputs. 
+-->
+
+<!-- form-select
+Styles <select> dropdowns to match .form-control height, borders, and arrow icon. 
+    -->
+
+<!-- btn / btn-primary / btn-success
+.btn sets base button padding, cursor, and rounded corners.
+.btn-primary makes it blue (Login); .btn-success makes it green (Create Account). 
+-->

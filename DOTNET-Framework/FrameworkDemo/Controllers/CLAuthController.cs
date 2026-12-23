@@ -110,5 +110,99 @@ namespace FrameworkDemo.Controllers
                     Response<object>.Error("An unexpected login error occurred.", HttpStatusCode.InternalServerError));
             }
         }
+
+        /// <summary>
+        /// Generates a new access token and refresh token.
+        /// </summary>
+        /// <param name="request">
+        /// The refresh token received during login or the previous refresh.
+        /// </param>
+        /// <returns>New access and refresh tokens.</returns>
+        [HttpPost]
+        [Route("refresh")]
+        [ResponseType(typeof(Response<dtoLoginResponse>))]
+        [SwaggerResponse(
+            HttpStatusCode.OK,
+            "Tokens refreshed successfully.",
+            typeof(Response<dtoLoginResponse>))]
+        [SwaggerResponse(
+            HttpStatusCode.BadRequest,
+            "Refresh token is missing.")]
+        [SwaggerResponse(
+            HttpStatusCode.Unauthorized,
+            "Refresh token is invalid, expired, or already used.")]
+        [SwaggerResponse(
+            HttpStatusCode.InternalServerError,
+            "An unexpected server error occurred.")]
+        public IHttpActionResult Refresh(
+            [FromBody] dtoRefreshTokenRequest request)
+        {
+            try
+            {
+                Response<dtoLoginResponse> result =
+                    BLAuth.Refresh(request);
+
+                if (result.IsError)
+                {
+                    return Content(
+                        result.ErrorStatusCode.Value,
+                        Response<object>.Error(
+                            result.Message,
+                            result.ErrorStatusCode.Value));
+                }
+
+                return Content(HttpStatusCode.OK, result);
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Debug.WriteLine(exception);
+
+                return Content(
+                    HttpStatusCode.InternalServerError,
+                    Response<object>.Error(
+                        "An unexpected token refresh error occurred.",
+                        HttpStatusCode.InternalServerError));
+            }
+        }
+
+        /// <summary>
+        /// Revokes refresh tokens belonging to the current login session.
+        /// </summary>
+        [HttpPost]
+        [Route("logout")]
+        [ResponseType(typeof(Response<bool>))]
+        [SwaggerResponse(HttpStatusCode.OK, "Session logged out successfully.")]
+        [SwaggerResponse(HttpStatusCode.BadRequest, "Refresh token is required.")]
+        [SwaggerResponse(HttpStatusCode.Unauthorized, "Invalid or revoked refresh token.")]
+        [SwaggerResponse(HttpStatusCode.InternalServerError, "An unexpected error occurred.")]
+        public IHttpActionResult Logout(
+            [FromBody] dtoRefreshTokenRequest request)
+        {
+            try
+            {
+                Response<bool> result = BLAuth.Logout(request);
+
+                if (result.IsError)
+                {
+                    return Content(
+                        result.ErrorStatusCode.Value,
+                        Response<object>.Error(
+                            result.Message,
+                            result.ErrorStatusCode.Value));
+                }
+
+                return Content(HttpStatusCode.OK, result);
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Debug.WriteLine(exception);
+
+                return Content(
+                    HttpStatusCode.InternalServerError,
+                    Response<object>.Error(
+                        "An unexpected logout error occurred.",
+                        HttpStatusCode.InternalServerError));
+            }
+        }
     }
 }
