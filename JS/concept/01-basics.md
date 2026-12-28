@@ -176,3 +176,10 @@ Example:
     let fname = "tony"
     let lname = "stark"
     let fullname = fname + " " + lname
+
+### Alerts and prompts
+alert("something is good")
+let value = prompt("enter a input")
+console.log()
+console.warn()
+console.error()
