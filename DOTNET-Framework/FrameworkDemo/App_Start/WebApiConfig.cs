@@ -25,6 +25,7 @@ namespace FrameworkDemo
             config.EnableCors(cors);
 
 
+            // This configures response formatting.
             // Return JSON instead of XML by default.
             config.Formatters.Remove(
                 config.Formatters.XmlFormatter);
@@ -48,8 +49,10 @@ namespace FrameworkDemo
             config.Filters.Add(new JwtAuthenticationAttribute());
 
             // Web API routes
+            // This enables routes written above your controller actions.
             config.MapHttpAttributeRoutes();
 
+            // Registered a conventional route
             config.Routes.MapHttpRoute(
                 name: "DefaultApi",
                 routeTemplate: "api/{controller}/{id}",

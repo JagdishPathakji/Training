@@ -38,6 +38,7 @@ public sealed class CLArticleController : ControllerBase
     }
 
     [HttpPost("api/articles")]
+    // HttpContext.User.IsInRole("Admin") to manually check the roles if needed
     [Authorize(Roles = "Author")]
     public async Task<IActionResult> CreateArticle([FromBody] dtoCreateArticleRequest request)
     {

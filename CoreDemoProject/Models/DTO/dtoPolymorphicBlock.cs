@@ -2,41 +2,61 @@
 
 namespace CoreDemoProject.Models.DTO;
 
-// TypeDiscriminatorPropertyName = "$type": Tells JSON to include "$type": "code" (note: "$type" must appear first in each JSON object when deserializing!).
-// [JsonDerivedType(typeof(dtoCodeBlock), "code")]: Maps "$type": "code" ↔ C# dtoCodeBlock.
-
-
-/*
-Without a JsonSerializerContext: by default System.Text.Json discovers 
-[JsonPolymorphic] and [JsonDerivedType] using runtime reflection.
-
-With a JsonSerializerContext: If you add 
-[JsonSerializable(typeof(List<dtoPolymorphicBlock>))] to your context, 
-the Source Generator reads those attributes at compile time and generates 
-reflection-free polymorphic code too!
-*/
+// System.Text.Json requires the "$type" discriminator property to appear first in incoming JSON objects.
+/// <summary>
+/// Represents the polymorphic base class for typed article content blocks.
+/// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(dtoTextBlock), typeDiscriminator: "text")]
 [JsonDerivedType(typeof(dtoCodeBlock), typeDiscriminator: "code")]
 [JsonDerivedType(typeof(dtoImageBlock), typeDiscriminator: "image")]
 public abstract class dtoPolymorphicBlock
 {
+    /// <summary>
+    /// Gets or sets the 1-based display order of the content block.
+    /// </summary>
     public int SequenceOrder { get; set; }
 }
 
+/// <summary>
+/// Represents a plain-text content block.
+/// </summary>
 public sealed class dtoTextBlock : dtoPolymorphicBlock
 {
+    /// <summary>
+    /// Gets or sets the text body of the block.
+    /// </summary>
     public string Text { get; set; } = string.Empty;
 }
 
+/// <summary>
+/// Represents a source code snippet content block.
+/// </summary>
 public sealed class dtoCodeBlock : dtoPolymorphicBlock
 {
+    /// <summary>
+    /// Gets or sets the programming language identifier for syntax highlighting.
+    /// </summary>
     public string Language { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the raw source code content.
+    /// </summary>
     public string Code { get; set; } = string.Empty;
 }
 
+/// <summary>
+/// Represents an image content block.
+/// </summary>
 public sealed class dtoImageBlock : dtoPolymorphicBlock
 {
+    /// <summary>
+    /// Gets or sets the URL of the image resource.
+    /// </summary>
     public string ImageUrl { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets an optional caption describing the image.
+    /// </summary>
     public string? Caption { get; set; }
 }
