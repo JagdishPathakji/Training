@@ -1,15 +1,15 @@
-using CoreDemoProject.BusinessLogic;
+using System.Net;
 using CoreDemoProject.DbCalls;
 using CoreDemoProject.Filters;
 using CoreDemoProject.Helpers;
-using CoreDemoProject.Middlewares;
-using CoreDemoProject.Models.DTO;
 using CoreDemoProject.Options;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.IdentityModel.Tokens;
-using System.Net;
+using CoreDemoProject.Models.DTO;
+using CoreDemoProject.Middlewares;
+using CoreDemoProject.BusinessLogic;
 using System.Threading.RateLimiting;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 /*
 The Problem Behind a Reverse Proxy (IIS / Nginx): When Nginx or IIS forwards a user's request to Kestrel (localhost:5000), Kestrel sees the connection coming from 127.0.0.1 over HTTP instead of the real user! That would break your IP-based Rate Limiter (AuthPolicy would see 127.0.0.1 for everyone and lock out all users together!).
 What UseForwardedHeaders Does: Nginx/IIS puts the real info into two headers (X-Forwarded-For = real client IP, X-Forwarded-Proto = https). This middleware reads those headers and updates HttpContext.Connection.RemoteIpAddress and HttpContext.Request.Scheme before Rate Limiting, Auth, and Controllers run.
